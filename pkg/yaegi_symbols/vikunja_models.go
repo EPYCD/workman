@@ -38,6 +38,7 @@ func init() {
 		"CreateSession":                                    reflect.ValueOf(models.CreateSession),
 		"CreateTaskRelationsForImport":                     reflect.ValueOf(models.CreateTaskRelationsForImport),
 		"CreateUserAsAdmin":                                reflect.ValueOf(models.CreateUserAsAdmin),
+		"DefaultProjectViews":                              reflect.ValueOf(models.DefaultProjectViews),
 		"DeleteAllUserSessions":                            reflect.ValueOf(models.DeleteAllUserSessions),
 		"DeleteOrphanedTaskPositions":                      reflect.ValueOf(models.DeleteOrphanedTaskPositions),
 		"DeleteSessionByID":                                reflect.ValueOf(models.DeleteSessionByID),
