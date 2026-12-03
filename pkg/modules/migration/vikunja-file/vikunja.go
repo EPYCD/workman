@@ -133,14 +133,6 @@ func vikunjaFileMaxSize() (int64, error) {
 	return int64(size.Bytes()), nil //nolint:gosec // config value is bounded in practice
 }
 
-func vikunjaFileMaxUserStorage() (int64, error) {
-	var size datasize.ByteSize
-	if err := size.UnmarshalText([]byte(config.MigrationVikunjaFileMaxUserStorage.GetString())); err != nil {
-		return 0, fmt.Errorf("could not parse migration.vikunjafile.maxuserstorage: %w", err)
-	}
-	return int64(size.Bytes()), nil //nolint:gosec // config value is bounded in practice
-}
-
 func (b *importBudget) count(n int64) error {
 	b.remaining -= n
 	if b.remaining < 0 {
@@ -352,22 +344,11 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 	if totalUncompressed > uint64(maxSize) { //nolint:gosec // maxSize fits uint64 by construction
 		return &ErrVikunjaFileImportTooLarge{Reason: "it decompresses to more than migration.vikunjafile.maxsize allows"}
 	}
-	maxUserStorage, err := vikunjaFileMaxUserStorage()
+	remainingStorage, err := migration.RemainingUserStorage(user)
 	if err != nil {
 		return err
 	}
-	qs := db.NewSession()
-	var existingStorage int64
-	_, err = qs.
-		Table("files").
-		Select("COALESCE(SUM(size), 0)").
-		Where("created_by_id = ?", user.ID).
-		Get(&existingStorage)
-	_ = qs.Close()
-	if err != nil {
-		return fmt.Errorf("could not check the storage quota: %w", err)
-	}
-	if existingStorage > maxUserStorage {
+	if remainingStorage < 0 {
 		return &ErrVikunjaFileImportTooLarge{Reason: "it would exceed the import storage quota of migration.vikunjafile.maxuserstorage"}
 	}
 
@@ -455,7 +436,7 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 		attachments: map[*models.TaskAttachment]*zip.File{},
 		backgrounds: map[*models.ProjectWithTasksAndBuckets]*zip.File{},
 		budget:      budget,
-		storage:     &storageBudget{remaining: maxUserStorage - existingStorage},
+		storage:     &storageBudget{remaining: remainingStorage},
 	}
 	for _, p := range projects {
 		err = addDetailsToProjectAndChildren(p, storedFiles, provider)
