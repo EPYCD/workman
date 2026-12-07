@@ -3054,6 +3054,12 @@ const docTemplate = `{
                         "name": "view",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "If set to ` + "`" + `count` + "`" + `, each bucket includes the number of tasks in it. Costs one query per bucket.",
+                        "name": "expand",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -9380,7 +9386,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "count": {
-                    "description": "The number of tasks currently in this bucket",
+                    "description": "The number of tasks currently in this bucket. On the bucket list, only filled with expand=count.",
                     "type": "integer"
                 },
                 "created": {
