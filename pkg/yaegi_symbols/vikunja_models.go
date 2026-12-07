@@ -692,7 +692,6 @@ func init() {
 		"GateResult":                                   reflect.ValueOf((*models.GateResult)(nil)),
 		"HandleTaskCommentEditMentions":                reflect.ValueOf((*models.HandleTaskCommentEditMentions)(nil)),
 		"HandleTaskCreateMentions":                     reflect.ValueOf((*models.HandleTaskCreateMentions)(nil)),
-		"HandleTaskUpdateLastUpdated":                  reflect.ValueOf((*models.HandleTaskUpdateLastUpdated)(nil)),
 		"HandleTaskUpdatedMentions":                    reflect.ValueOf((*models.HandleTaskUpdatedMentions)(nil)),
 		"HandleUserDataExport":                         reflect.ValueOf((*models.HandleUserDataExport)(nil)),
 		"Label":                                        reflect.ValueOf((*models.Label)(nil)),
