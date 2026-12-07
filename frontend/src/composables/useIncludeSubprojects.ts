@@ -1,7 +1,7 @@
 import {computed, type ComputedGetter, type DeepReadonly} from 'vue'
-import {useRouteQuery} from '@vueuse/router'
 
 import type {IProjectView} from '@/modelTypes/IProjectView'
+import {useViewRouteQuery} from '@/composables/useViewRouteQuery'
 
 export const INCLUDE_SUBPROJECTS_QUERY_PARAM = 'include_subprojects'
 
@@ -14,7 +14,7 @@ export function useIncludeSubprojects(
 ) {
 	// The api ors the view's own setting in, so the query param cannot turn it back off.
 	const fromView = computed(() => viewGetter()?.filter?.include_subprojects ?? false)
-	const param = useRouteQuery<string | undefined>(INCLUDE_SUBPROJECTS_QUERY_PARAM)
+	const param = useViewRouteQuery(INCLUDE_SUBPROJECTS_QUERY_PARAM)
 
 	const includeSubprojects = computed({
 		get: () => param.value === undefined ? fromView.value : param.value === 'true',

@@ -404,7 +404,6 @@
 <script setup lang="ts">
 import {computed, nextTick, ref, watch, toRef} from 'vue'
 import {useRouter} from 'vue-router'
-import {useRouteQuery} from '@vueuse/router'
 import {useStorage} from '@vueuse/core'
 import {useI18n} from 'vue-i18n'
 import {useQuery} from '@tanstack/vue-query'
@@ -421,6 +420,7 @@ import {useBaseStore} from '@/stores/base'
 import {useTaskStore} from '@/stores/tasks'
 import {useKanbanStore} from '@/stores/kanban'
 import {useConfigStore} from '@/stores/config'
+import {useViewRouteQuery} from '@/composables/useViewRouteQuery'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
@@ -520,8 +520,8 @@ const taskUpdating = ref<{ [id: ITask['id']]: boolean }>({})
 const oneTaskUpdating = ref(false)
 
 // URL-synchronized filter parameters
-const filter = useRouteQuery('filter')
-const s = useRouteQuery('s')
+const filter = useViewRouteQuery('filter')
+const s = useViewRouteQuery('s')
 
 const params = ref<TaskFilterParams>({
 	sort_by: [],
