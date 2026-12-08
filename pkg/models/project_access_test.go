@@ -17,6 +17,7 @@
 package models
 
 import (
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -37,6 +38,7 @@ func TestGetProjectAccessForUser(t *testing.T) {
 
 	access, err := getProjectAccessForUser(s, 1)
 	require.NoError(t, err)
+	assert.True(t, slices.IsSorted(access.sortedIDs), "cond builds its IN list from sortedIDs")
 
 	tests := []struct {
 		name      string
