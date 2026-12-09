@@ -62,24 +62,27 @@ const DateClickHandler = Extension.create({
 			new Plugin({
 				key: new PluginKey('dateClickHandler'),
 				props: {
-					handleClick: (view, pos, event) => {
-						const target = event.target as HTMLElement
-						if (target.classList.contains('date-value')) {
-							event.preventDefault()
-							event.stopPropagation()
+					// Not handleClick: since prosemirror-view 1.43 it only fires for clicks that might start a drag.
+					handleDOMEvents: {
+						click: (_view, event) => {
+							const target = event.target as HTMLElement
+							if (target.classList.contains('date-value')) {
+								event.preventDefault()
+								event.stopPropagation()
 
-							const dateValue = target.getAttribute('data-date-value') || ''
-							const position = parseInt(target.getAttribute('data-position') || '0')
+								const dateValue = target.getAttribute('data-date-value') || ''
+								const position = parseInt(target.getAttribute('data-position') || '0')
 
-							currentOldDatepickerValue.value = dateValue
-							currentDatepickerValue.value = dateValue
-							currentDatepickerPos.value = position
-							datePickerAnchor.value = target
-							datePickerPopupOpen.value = true
+								currentOldDatepickerValue.value = dateValue
+								currentDatepickerValue.value = dateValue
+								currentDatepickerPos.value = position
+								datePickerAnchor.value = target
+								datePickerPopupOpen.value = true
 
-							return true
-						}
-						return false
+								return true
+							}
+							return false
+						},
 					},
 				},
 			}),
