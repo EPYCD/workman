@@ -43,6 +43,8 @@ import type {IAttachment} from '@/modelTypes/IAttachment'
 import AttachmentModel from '@/models/attachment'
 import type AttachmentService from '@/services/attachment'
 
+const lowlight = createLowlight(common)
+
 type CacheKey = `${ITask['id']}-${IAttachment['id']}`
 
 export interface EditorExtensionDeps {
@@ -308,7 +310,7 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 		BlockquoteWithCommentId,
 
 		CodeBlockLowlight.configure({
-			lowlight: createLowlight(common),
+			lowlight,
 		}).extend({
 			addNodeView() {
 				return VueNodeViewRenderer(CodeBlockView)
