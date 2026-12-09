@@ -11,6 +11,9 @@ window.API_URL = API_URL
 
 const ATTACHMENT_URL = `${API_URL}/tasks/5/attachments/9`
 
+// Undestroyed views flush their DOM observer on a timer after the environment is gone.
+const editors: Editor[] = []
+
 function createEditor(content: string) {
 	const holder = document.createElement('div')
 	document.body.appendChild(holder)
@@ -35,6 +38,7 @@ function createEditor(content: string) {
 		extensions: createEditorExtensions(deps),
 		content,
 	})
+	editors.push(editor)
 
 	return {editor, holder}
 }
@@ -50,6 +54,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+	editors.splice(0).forEach(editor => editor.destroy())
 	document.body.innerHTML = ''
 })
 
