@@ -1818,7 +1818,10 @@ func (s *MarkTaskUnreadOnComment) Handle(msg *message.Message) (err error) {
 		return err
 	}
 
-	sess := db.NewSession()
+	sess, err := db.NewWriteSession()
+	if err != nil {
+		return err
+	}
 	defer sess.Close()
 
 	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
