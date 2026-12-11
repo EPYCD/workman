@@ -27,6 +27,7 @@ import (
 	"code.vikunja.io/api/pkg/log"
 	"code.vikunja.io/api/pkg/modules/migration"
 	"code.vikunja.io/api/pkg/notifications"
+	"code.vikunja.io/api/pkg/user"
 	"code.vikunja.io/api/pkg/web"
 
 	"github.com/ThreeDotsLabs/watermill/message"
@@ -100,43 +101,55 @@ func (s *MigrationListener) Handle(msg *message.Message) (err error) {
 
 	m, err := migrateInListener(ms, event)
 	if err != nil {
-		migrationID := int64(0)
-		if m != nil {
-			migrationID = m.ID
-		}
-		// err itself stays for classification, a redacted error loses its type.
-		redacted := migration.RedactError(err)
-		log.Errorf("[Migration] Migration %d from %s for user %d failed. Error was: %s", migrationID, event.MigratorKind, event.User.ID, redacted.Error())
-
-		var nerr error
-		if config.SentryEnabled.GetBool() && shouldReportMigrationError(err) {
-			nerr = notifications.Notify(event.User, &MigrationFailedReportedNotification{
-				MigratorName: ms.Name(),
-			})
-			sentry.CaptureException(&migrationFailedError{
-				MigratorKind:  event.MigratorKind,
-				OriginalError: redacted,
-			})
-		} else {
-			nerr = notifications.Notify(event.User, &MigrationFailedNotification{
-				MigratorName: ms.Name(),
-				Error:        redacted,
-			})
-		}
-		if nerr != nil {
-			log.Errorf("[Migration] Could not sent failed migration notification for migration %d to user %d, error was: %s", migrationID, event.User.ID, err.Error())
-		}
-
-		// Still need to finish the migration, otherwise restarting will not work
-		if m != nil {
-			err = migration.FinishMigration(m)
-			if err != nil {
-				log.Errorf("[Migration] Could not finish migration %d for user %d, error was: %s", m.ID, event.User.ID, err.Error())
-			}
-		}
+		reportMigrationFailure(event.User, event.MigratorKind, ms, m, err)
 	}
 
 	return nil // We do not want the queue to restart this job as we've already handled the error.
+}
+
+// reportMigrationFailure must never panic: the queue would retry the message and re-run the whole import.
+func reportMigrationFailure(u *user.User, migratorKind string, ms migration.Migrator, m *migration.Status, err error) {
+	migrationID := int64(0)
+	if m != nil {
+		migrationID = m.ID
+	}
+	// err itself stays for classification, a redacted error loses its type.
+	redacted := migration.RedactError(err)
+	log.Errorf("[Migration] Migration %d from %s for user %d failed. Error was: %s", migrationID, migratorKind, u.ID, redacted.Error())
+
+	defer func() {
+		if r := recover(); r != nil {
+			log.Errorf("[Migration] Could not report failure of migration %d for user %d: %v", migrationID, u.ID, r)
+		}
+	}()
+
+	reportedToUs := config.SentryEnabled.GetBool() && shouldReportMigrationError(err)
+
+	// Sentry and the status go first: neither needs the mail, and both outlive it failing.
+	if reportedToUs {
+		sentry.CaptureException(&migrationFailedError{
+			MigratorKind:  migratorKind,
+			OriginalError: redacted,
+		})
+	}
+
+	// Still need to finish the migration, otherwise restarting will not work
+	if m != nil {
+		if ferr := migration.FinishMigration(m); ferr != nil {
+			log.Errorf("[Migration] Could not finish migration %d for user %d, error was: %s", m.ID, u.ID, ferr.Error())
+		}
+	}
+
+	var notification notifications.Notification = &MigrationFailedNotification{
+		MigratorName: ms.Name(),
+		Error:        redacted,
+	}
+	if reportedToUs {
+		notification = &MigrationFailedReportedNotification{MigratorName: ms.Name()}
+	}
+	if nerr := notifications.Notify(u, notification); nerr != nil {
+		log.Errorf("[Migration] Could not send failed migration notification for migration %d to user %d, error was: %s", migrationID, u.ID, nerr.Error())
+	}
 }
 
 func migrateInListener(ms migration.Migrator, event *MigrationRequestedEvent) (m *migration.Status, err error) {
