@@ -892,17 +892,25 @@ func addIsSharedToProjects(s *xorm.Session, projects []*Project, u *user.User) e
 		return nil
 	}
 
-	// The closure table has a depth-0 self row, so direct shares match too.
+	// Workman has no project_ancestors table: walk each project up its parent_project_id chain,
+	// starting with itself so direct shares match too. The depth cap stops a parent cycle.
+	idsSQL, idsArgs, err := builder.ToSQL(builder.In("id", projectIDs))
+	if err != nil {
+		return err
+	}
 	sharedIDs := []int64{}
-	err := s.Table(&ProjectAncestor{}).
-		Where(builder.And(
-			builder.In("project_id", projectIDs),
-			builder.Or(
-				builder.In("ancestor_id", builder.Select("project_id").From("users_projects")),
-				builder.In("ancestor_id", builder.Select("project_id").From("team_projects")),
-			),
-		)).
-		Cols("project_id").
+	err = s.SQL(`
+WITH RECURSIVE chain (project_id, ancestor_id, depth) AS (
+    SELECT id, id, 0 FROM projects WHERE `+idsSQL+`
+    UNION ALL
+    SELECT chain.project_id, p.parent_project_id, chain.depth + 1
+    FROM chain INNER JOIN projects p ON p.id = chain.ancestor_id
+    WHERE p.parent_project_id IS NOT NULL AND p.parent_project_id <> 0
+        AND chain.depth < `+strconv.Itoa(maxTrashedSubProjectDepth)+`
+)
+SELECT DISTINCT project_id FROM chain
+WHERE ancestor_id IN (SELECT project_id FROM users_projects)
+    OR ancestor_id IN (SELECT project_id FROM team_projects)`, idsArgs...).
 		Find(&sharedIDs)
 	if err != nil {
 		return err
