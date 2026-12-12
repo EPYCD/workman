@@ -2,6 +2,7 @@ import {AuthenticatedHTTPFactory, apiV2Url} from '@/helpers/fetcher'
 import {objectToCamelCase, objectToSnakeCase} from '@/helpers/case'
 
 import UserModel from '@/models/user'
+import TaskModel from '@/models/task'
 
 import type {ITimeEntry} from '@/modelTypes/ITimeEntry'
 
@@ -15,6 +16,7 @@ export function parseTimeEntry(raw: Record<string, unknown>): ITimeEntry {
 		user,
 		taskId: e.taskId ?? 0,
 		projectId: e.projectId ?? 0,
+		task: e.task ? new TaskModel(e.task) : null,
 		startTime: new Date(e.startTime),
 		// null end_time = a running timer.
 		endTime: end ? new Date(end) : null,

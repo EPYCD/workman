@@ -292,6 +292,11 @@ watch(() => props.entry, async entry => {
 	}
 	if (entry.taskId > 0) {
 		selectedProject.value = null
+		if (entry.task) {
+			selectedTask.value = entry.task
+			containerLoaded.value = true
+			return
+		}
 		try {
 			selectedTask.value = await taskService.get(new TaskModel({id: entry.taskId})) as ITask
 			containerLoaded.value = true
