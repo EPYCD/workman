@@ -36,7 +36,7 @@ export type ApiToken = {
      */
     title?: string;
     /**
-     * The cleartext api key. Returned only once, in the response to creating the token; never readable again.
+     * The cleartext api key. Returned only upon creation or rotation.
      */
     readonly token?: string;
 };
@@ -218,6 +218,17 @@ export type AdminUserSettingsBody = {
      * The day the week starts on: 0=sunday, 1=monday, … 6=saturday.
      */
     week_start?: number;
+};
+
+export type ApiTokenRotateBodyBody = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The replacement API token secret.
+     */
+    readonly token: string;
 };
 
 export type AttachmentUploadError = {
@@ -1427,6 +1438,21 @@ export type MigrationStartedBodyBody = {
      * A confirmation message.
      */
     readonly message?: string;
+};
+
+export type MigrationTokenBody = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * An API key or access token for the instance.
+     */
+    token: string;
+    /**
+     * The base url of the instance to import from.
+     */
+    url: string;
 };
 
 export type OpenIdAuthInfo = {
@@ -2734,15 +2760,15 @@ export type Task = {
      */
     readonly $schema?: string;
     /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
      */
-    readonly assignees?: Array<User> | null;
+    assignees?: Array<User> | null;
     /**
      * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
      */
     readonly attachments?: Array<TaskAttachment> | null;
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -3226,15 +3252,15 @@ export type TaskReadOneBody = {
      */
     readonly $schema?: string;
     /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
      */
-    readonly assignees?: Array<User> | null;
+    assignees?: Array<User> | null;
     /**
      * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
      */
     readonly attachments?: Array<TaskAttachment> | null;
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -4102,15 +4128,15 @@ export type TrashedSubProject = {
 
 export type TrashedTask = {
     /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
      */
-    readonly assignees?: Array<User> | null;
+    assignees?: Array<User> | null;
     /**
      * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
      */
     readonly attachments?: Array<TaskAttachment> | null;
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -5364,6 +5390,17 @@ export type MigrationMigrateBodyWritable = {
     state?: string;
 };
 
+export type MigrationTokenBodyWritable = {
+    /**
+     * An API key or access token for the instance.
+     */
+    token: string;
+    /**
+     * The base url of the instance to import from.
+     */
+    url: string;
+};
+
 export type OverviewWritable = {
     [key: string]: never;
 };
@@ -5989,7 +6026,11 @@ export type ScopeCheckResultWritable = {
 
 export type TaskWritable = {
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
+     */
+    assignees?: Array<UserWritable> | null;
+    /**
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -6155,7 +6196,11 @@ export type TaskPositionWritable = {
 
 export type TaskReadOneBodyWritable = {
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
+     */
+    assignees?: Array<UserWritable> | null;
+    /**
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -6525,7 +6570,11 @@ export type TrashedProjectWritable = {
 
 export type TrashedTaskWritable = {
     /**
-     * The bucket the task is in, or 0 when the task was not read through a view with buckets - a task has no single bucket outside a view, so 0 here means not applicable rather than bucket zero. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The users assigned to this task. On write, users are matched by id and replace the current assignees.
+     */
+    assignees?: Array<UserWritable> | null;
+    /**
+     * The bucket the task is in, for the view with buckets it is read through. Task updates do not move the task: they return its current bucket in the sent bucket's view, or 0 if it has none there. Use task-bucket-update (PUT /projects/{project}/views/{view}/buckets/{bucket}/tasks) to move it.
      */
     bucket_id?: number;
     /**
@@ -7583,7 +7632,12 @@ export type PatchFiltersReadData = {
     path: {
         filter: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/filters/{filter}';
 };
 
@@ -7841,7 +7895,12 @@ export type PatchLabelsReadData = {
     path: {
         id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/labels/{id}';
 };
 
@@ -8067,6 +8126,56 @@ export type MigrationCsvStatusResponses = {
 };
 
 export type MigrationCsvStatusResponse = MigrationCsvStatusResponses[keyof MigrationCsvStatusResponses];
+
+export type MigrationKaneoMigrateData = {
+    body: MigrationTokenBodyWritable;
+    path?: never;
+    query?: never;
+    url: '/migration/kaneo/migrate';
+};
+
+export type MigrationKaneoMigrateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type MigrationKaneoMigrateError = MigrationKaneoMigrateErrors[keyof MigrationKaneoMigrateErrors];
+
+export type MigrationKaneoMigrateResponses = {
+    /**
+     * OK
+     */
+    200: MigrationStartedBodyBody;
+};
+
+export type MigrationKaneoMigrateResponse = MigrationKaneoMigrateResponses[keyof MigrationKaneoMigrateResponses];
+
+export type MigrationKaneoStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/migration/kaneo/status';
+};
+
+export type MigrationKaneoStatusErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type MigrationKaneoStatusError = MigrationKaneoStatusErrors[keyof MigrationKaneoStatusErrors];
+
+export type MigrationKaneoStatusResponses = {
+    /**
+     * OK
+     */
+    200: Status;
+};
+
+export type MigrationKaneoStatusResponse = MigrationKaneoStatusResponses[keyof MigrationKaneoStatusResponses];
 
 export type MigrationMicrosoftTodoAuthData = {
     body?: never;
@@ -8935,7 +9044,12 @@ export type PatchProjectsReadData = {
     path: {
         id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/projects/{id}';
 };
 
@@ -11193,7 +11307,12 @@ export type PatchTasksReadData = {
     path: {
         projecttask: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/tasks/{projecttask}';
 };
 
@@ -12342,7 +12461,12 @@ export type PatchTaskCommentsReadData = {
         task: number;
         commentid: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/tasks/{task}/comments/{commentid}';
 };
 
@@ -12718,7 +12842,12 @@ export type PatchTeamsReadData = {
     path: {
         id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
     url: '/teams/{id}';
 };
 
@@ -13226,6 +13355,33 @@ export type TokensDeleteResponses = {
 };
 
 export type TokensDeleteResponse = TokensDeleteResponses[keyof TokensDeleteResponses];
+
+export type TokensRotateData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/tokens/{id}/rotate';
+};
+
+export type TokensRotateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TokensRotateError = TokensRotateErrors[keyof TokensRotateErrors];
+
+export type TokensRotateResponses = {
+    /**
+     * OK
+     */
+    200: ApiTokenRotateBodyBody;
+};
+
+export type TokensRotateResponse = TokensRotateResponses[keyof TokensRotateResponses];
 
 export type UserShowData = {
     body?: never;
