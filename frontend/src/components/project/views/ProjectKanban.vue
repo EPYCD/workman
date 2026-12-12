@@ -439,7 +439,7 @@ import {calculateItemPosition} from '@/helpers/calculateItemPosition'
 
 import {isSavedFilter, useSavedFilter} from '@/services/savedFilter'
 import {useTaskDragToProject} from '@/composables/useTaskDragToProject'
-import {success} from '@/message'
+import {error, success} from '@/message'
 import {useProjectStore} from '@/stores/projects'
 import {getDisplayName} from '@/models/user'
 import {assigneeCountsByLane, invalidateReadiness, projectAgentsQuery, readinessByTask, viewAssigneeCountsQuery, viewReadinessQuery} from '@/client/queries/taskScope'
@@ -751,6 +751,39 @@ function handleTaskContainerScroll(id: IBucket['id'], el: HTMLElement) {
 		id,
 	)
 }
+
+const loadedTaskCount = (id: IBucket['id']) => kanbanStore.getBucketById(id)?.tasks.length ?? 0
+
+// A bucket without a scrollbar, e.g. after moving its tasks out, never fires the scroll that loads more.
+let fillingBuckets = false
+async function fillUnderfilledBuckets() {
+	if (fillingBuckets) return
+	fillingBuckets = true
+	// A count the server can't satisfy would otherwise load forever.
+	const exhausted = new Set<IBucket['id']>()
+	try {
+		while (!drag.value) {
+			await nextTick()
+			const bucket = buckets.value.find(item => {
+				const el = taskContainerRefs.value[item.id]
+				return el
+					&& !exhausted.has(item.id)
+					&& !collapsedBuckets.value[item.id]
+					&& kanbanStore.hasMoreTasksForBucket(item.id)
+					&& el.scrollHeight <= el.clientHeight
+			})
+			if (!bucket) return
+			const before = loadedTaskCount(bucket.id)
+			await kanbanStore.loadNextTasksForBucket(projectId.value, props.viewId, params.value, bucket.id)
+			if (loadedTaskCount(bucket.id) <= before) exhausted.add(bucket.id)
+		}
+	} catch (e) {
+		error(e)
+	} finally {
+		fillingBuckets = false
+	}
+}
+watch([buckets, drag], fillUnderfilledBuckets, {flush: 'post'})
 
 function updateTasks(bucketId: IBucket['id'], tasks: IBucket['tasks']) {
 	const bucket = kanbanStore.getBucketById(bucketId)

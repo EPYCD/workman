@@ -20,6 +20,7 @@ vi.mock('@/stores/kanban', () => ({
 		setBucketById: vi.fn(),
 		loadBucketsForProject: vi.fn(),
 		loadNextTasksForBucket: vi.fn(),
+		hasMoreTasksForBucket: () => false,
 	}),
 }))
 
@@ -73,7 +74,8 @@ vi.mock('@vueuse/router', () => ({
 }))
 
 vi.mock('vue-router', () => ({
-	useRouter: () => ({push: vi.fn(), currentRoute: {value: {fullPath: '/'}}}),
+	useRouter: () => ({push: vi.fn(), resolve: vi.fn(), currentRoute: {value: {fullPath: '/'}}}),
+	useRoute: () => ({fullPath: '/', query: {}}),
 }))
 
 vi.mock('vue-i18n', async importOriginal => ({

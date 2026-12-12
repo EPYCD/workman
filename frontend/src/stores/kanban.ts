@@ -220,11 +220,13 @@ export const useKanbanStore = defineStore('kanban', () => {
 		if (typeof oldBucket === 'undefined') {
 			return
 		}
+		// A page derived from the loaded count can overlap tasks that moved in meanwhile.
+		const loadedIds = new Set(oldBucket.tasks.map(t => t.id))
 		const newBucket = {
 			...oldBucket,
 			tasks: [
 				...oldBucket.tasks,
-				...tasks,
+				...tasks.filter(t => !loadedIds.has(t.id)),
 			],
 		}
 		buckets.value[bucketIndex] = newBucket
@@ -294,7 +296,9 @@ export const useKanbanStore = defineStore('kanban', () => {
 			return
 		}
 
-		const page = (taskPagesPerBucket.value[bucketId] ?? 1) + 1
+		// Derived from the loaded tasks: moving tasks out of a bucket shifts the server's page offsets.
+		const loadedCount = getBucketById.value(bucketId)?.tasks.length ?? 0
+		const page = Math.floor(loadedCount / TASKS_PER_BUCKET) + 1
 
 		const alreadyLoaded = allTasksLoadedForBucket.value[bucketId] ?? false
 		if (alreadyLoaded) {
@@ -416,6 +420,7 @@ export const useKanbanStore = defineStore('kanban', () => {
 		moveTaskToBucket,
 		loadBucketsForProject,
 		loadNextTasksForBucket,
+		hasMoreTasksForBucket: (bucketId: IBucket['id']) => !(allTasksLoadedForBucket.value[bucketId] ?? false),
 		createBucket,
 		deleteBucket,
 		updateBucket,
