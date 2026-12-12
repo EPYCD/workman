@@ -6,6 +6,7 @@ import vikunjaFileIcon from './icons/vikunja-file.png?url'
 import tickTickIcon from './icons/ticktick.svg?url'
 import wekanIcon from './icons/wekan.png?url'
 import csvIcon from './icons/csv.svg?url'
+import kaneoIcon from './icons/kaneo.svg?url'
 import plankaIcon from './icons/planka.png?url'
 
 export interface Migrator {
@@ -15,6 +16,10 @@ export interface Migrator {
 	isCSVMigrator?: boolean
 	// Takes url + credentials in the migrate request instead of an OAuth code or a file
 	isCredentialsMigrator?: boolean
+	// Prefilled instance URL for a hosted service
+	defaultUrl?: string
+	// Credentials migrators that only take an API key, no username and password
+	tokenOnly?: boolean
 	icon: string
 }
 
@@ -67,6 +72,14 @@ export const MIGRATORS = {
 		icon: csvIcon as string,
 		isFileMigrator: true,
 		isCSVMigrator: true,
+	},
+	kaneo: {
+		id: 'kaneo',
+		name: 'Kaneo',
+		icon: kaneoIcon as string,
+		isCredentialsMigrator: true,
+		defaultUrl: 'https://cloud.kaneo.app',
+		tokenOnly: true,
 	},
 	planka: {
 		id: 'planka',

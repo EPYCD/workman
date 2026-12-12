@@ -274,6 +274,10 @@ func restoreFile(id int64, zipFile *zip.File) error {
 }
 
 func convertFieldValue(fieldName string, value interface{}, isFloat bool) (interface{}, error) {
+	if value == nil {
+		return nil, nil
+	}
+
 	// Check if this is a float field and the value is already a number
 	if isFloat {
 		switch v := value.(type) {
@@ -332,14 +336,6 @@ func convertFieldValue(fieldName string, value interface{}, isFloat bool) (inter
 }
 
 func restoreTableData(tables map[string]*zip.File) error {
-	jsonFields := map[string][]string{
-		"api_tokens":    {"permissions"},
-		"notifications": {"notification"},
-		"project_views": {"filter", "bucket_configuration"},
-		"saved_filters": {"filters"},
-		"users":         {"frontend_settings"},
-	}
-
 	floatFields := map[string][]string{
 		"buckets":        {"position"},
 		"project_views":  {"position"},
@@ -373,10 +369,8 @@ func restoreTableData(tables map[string]*zip.File) error {
 		}
 
 		// Process JSON fields
-		if fields, hasJSONFields := jsonFields[table]; hasJSONFields {
-			if err := processFields(fields, false); err != nil {
-				return err
-			}
+		if err := processFields(db.JSONColumns(table), false); err != nil {
+			return err
 		}
 
 		// Process double fields

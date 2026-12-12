@@ -133,14 +133,6 @@ func vikunjaFileMaxSize() (int64, error) {
 	return int64(size.Bytes()), nil //nolint:gosec // config value is bounded in practice
 }
 
-func vikunjaFileMaxUserStorage() (int64, error) {
-	var size datasize.ByteSize
-	if err := size.UnmarshalText([]byte(config.MigrationVikunjaFileMaxUserStorage.GetString())); err != nil {
-		return 0, fmt.Errorf("could not parse migration.vikunjafile.maxuserstorage: %w", err)
-	}
-	return int64(size.Bytes()), nil //nolint:gosec // config value is bounded in practice
-}
-
 func (b *importBudget) count(n int64) error {
 	b.remaining -= n
 	if b.remaining < 0 {
@@ -151,7 +143,7 @@ func (b *importBudget) count(n int64) error {
 
 func (b *storageBudget) count(n int64) error {
 	if n > b.remaining {
-		return &ErrVikunjaFileImportTooLarge{Reason: "it would exceed the import storage quota of migration.vikunjafile.maxuserstorage"}
+		return &ErrVikunjaFileImportTooLarge{Reason: "it would exceed the import storage quota of migration.maxuserstorage"}
 	}
 	b.remaining -= n
 	return nil
@@ -222,7 +214,7 @@ func (p *lazyFileProvider) openZipFile(f *zip.File, countStorage bool) (io.ReadS
 		_ = os.Remove(tmp.Name())
 		return nil, 0, err
 	}
-	return &tempFileReadSeekCloser{f: tmp}, written, nil
+	return migration.RemoveOnClose{File: tmp}, written, nil
 }
 
 func (p *lazyFileProvider) copyCounted(dst io.Writer, src io.Reader) (int64, error) {
@@ -246,20 +238,6 @@ func (p *lazyFileProvider) copyCounted(dst io.Writer, src io.Reader) (int64, err
 			return total, err
 		}
 	}
-}
-
-type tempFileReadSeekCloser struct {
-	f *os.File
-}
-
-func (t *tempFileReadSeekCloser) Read(p []byte) (int, error) { return t.f.Read(p) }
-func (t *tempFileReadSeekCloser) Seek(o int64, whence int) (int64, error) {
-	return t.f.Seek(o, whence)
-}
-func (t *tempFileReadSeekCloser) Close() error {
-	err := t.f.Close()
-	_ = os.Remove(t.f.Name())
-	return err
 }
 
 type FileMigrator struct {
@@ -366,23 +344,12 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 	if totalUncompressed > uint64(maxSize) { //nolint:gosec // maxSize fits uint64 by construction
 		return &ErrVikunjaFileImportTooLarge{Reason: "it decompresses to more than migration.vikunjafile.maxsize allows"}
 	}
-	maxUserStorage, err := vikunjaFileMaxUserStorage()
+	remainingStorage, err := migration.RemainingUserStorage(user)
 	if err != nil {
 		return err
 	}
-	qs := db.NewSession()
-	var existingStorage int64
-	_, err = qs.
-		Table("files").
-		Select("COALESCE(SUM(size), 0)").
-		Where("created_by_id = ?", user.ID).
-		Get(&existingStorage)
-	_ = qs.Close()
-	if err != nil {
-		return fmt.Errorf("could not check the storage quota: %w", err)
-	}
-	if existingStorage > maxUserStorage {
-		return &ErrVikunjaFileImportTooLarge{Reason: "it would exceed the import storage quota of migration.vikunjafile.maxuserstorage"}
+	if remainingStorage < 0 {
+		return &ErrVikunjaFileImportTooLarge{Reason: "it would exceed the import storage quota of migration.maxuserstorage"}
 	}
 
 	budget := &importBudget{remaining: maxSize}
@@ -469,7 +436,7 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 		attachments: map[*models.TaskAttachment]*zip.File{},
 		backgrounds: map[*models.ProjectWithTasksAndBuckets]*zip.File{},
 		budget:      budget,
-		storage:     &storageBudget{remaining: maxUserStorage - existingStorage},
+		storage:     &storageBudget{remaining: remainingStorage},
 	}
 	for _, p := range projects {
 		err = addDetailsToProjectAndChildren(p, storedFiles, provider)

@@ -17,6 +17,7 @@
 package handler
 
 import (
+	"context"
 	"sync/atomic"
 	"testing"
 
@@ -47,7 +48,7 @@ type stubMigrator struct {
 
 func (m *stubMigrator) Name() string { return m.NameValue }
 
-func (m *stubMigrator) CheckCredentials() error {
+func (m *stubMigrator) CheckCredentials(context.Context) error {
 	if m.CheckErr != nil {
 		return m.CheckErr
 	}
@@ -89,7 +90,7 @@ func TestStartMigrationClaimsAndDispatchesStatusID(t *testing.T) {
 	events.ClearDispatchedEvents()
 	u := getTestUser(t)
 
-	require.NoError(t, StartMigration(&stubMigrator{NameValue: "stub"}, u))
+	require.NoError(t, StartMigration(t.Context(), &stubMigrator{NameValue: "stub"}, u))
 
 	dispatched := events.GetDispatchedEvents((&MigrationRequestedEvent{}).Name())
 	require.Len(t, dispatched, 1)
@@ -108,9 +109,9 @@ func TestStartMigrationRefusesSecondMigrationForSameUser(t *testing.T) {
 	events.ClearDispatchedEvents()
 	u := getTestUser(t)
 
-	require.NoError(t, StartMigration(&stubMigrator{NameValue: "stub"}, u))
+	require.NoError(t, StartMigration(t.Context(), &stubMigrator{NameValue: "stub"}, u))
 
-	err := StartMigration(&stubMigrator{NameValue: "other-stub"}, u)
+	err := StartMigration(t.Context(), &stubMigrator{NameValue: "other-stub"}, u)
 	var alreadyRunning *migration.ErrMigrationAlreadyRunning
 	require.ErrorAs(t, err, &alreadyRunning, "expected ErrMigrationAlreadyRunning, got %v", err)
 	assert.Equal(t, "stub", alreadyRunning.MigratorName)
@@ -122,11 +123,11 @@ func TestStartMigrationCredentialFailureReleasesClaim(t *testing.T) {
 	u := getTestUser(t)
 
 	credErr := &stubErr{Msg: "bad credentials"}
-	err := StartMigration(&stubMigrator{NameValue: "stub", CheckErr: credErr}, u)
+	err := StartMigration(t.Context(), &stubMigrator{NameValue: "stub", CheckErr: credErr}, u)
 	require.EqualError(t, err, "bad credentials")
 	assert.Empty(t, events.GetDispatchedEvents((&MigrationRequestedEvent{}).Name()), "no event must be dispatched on credential failure")
 
-	require.NoError(t, StartMigration(&stubMigrator{NameValue: "stub"}, u))
+	require.NoError(t, StartMigration(t.Context(), &stubMigrator{NameValue: "stub"}, u))
 }
 
 func TestStartMigrationDispatchFailureReleasesClaim(t *testing.T) {
@@ -137,7 +138,7 @@ func TestStartMigrationDispatchFailureReleasesClaim(t *testing.T) {
 	events.Unfake()
 	t.Cleanup(events.Fake)
 
-	err := StartMigration(&stubMigrator{NameValue: "stub"}, u)
+	err := StartMigration(t.Context(), &stubMigrator{NameValue: "stub"}, u)
 	require.Error(t, err)
 
 	_, err = migration.ClaimMigration(&stubMigrator{NameValue: "stub"}, u)

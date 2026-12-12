@@ -317,6 +317,10 @@ func (rel *TaskRelation) create(s *xorm.Session, a web.Auth, checkCycle bool) er
 		return err
 	}
 
+	if err = touchTaskAndProject(s, &task); err != nil {
+		return err
+	}
+
 	events.DispatchOnCommit(s, &TaskRelationCreatedEvent{
 		Task:     &task,
 		Relation: rel,
@@ -517,6 +521,10 @@ func (rel *TaskRelation) Delete(s *xorm.Session, a web.Auth) error {
 	doer := doerFromAuth(s, a)
 	task, err := GetTaskByIDSimple(s, rel.TaskID)
 	if err != nil {
+		return err
+	}
+
+	if err = touchTaskAndProject(s, &task); err != nil {
 		return err
 	}
 

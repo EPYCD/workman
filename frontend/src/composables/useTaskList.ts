@@ -155,12 +155,14 @@ export function useTaskList(
 		([viewId, sortValue, filterValue, sValue, pageValue, includeValue]) => {
 			const viewIdChanged = viewId !== lastSyncedViewId
 			lastSyncedViewId = viewId
+			// Re-entering the open project via its link redirects without changing the view.
+			const enteredViaLink = router.currentRoute.value.redirectedFrom !== undefined
 
 			// An invalid `?page=` becomes NaN via `transform: Number`; treat it as
 			// the default so it neither blocks restoration nor wipes stored state.
 			const currentPage = Number.isInteger(pageValue) ? pageValue : 1
 			const urlIsEmpty = !sortValue && !filterValue && !sValue && currentPage === 1 && !includeValue
-			if (viewIdChanged && urlIsEmpty) {
+			if ((viewIdChanged || enteredViaLink) && urlIsEmpty) {
 				const storedQuery = viewFiltersStore.getViewQuery(viewId)
 				if (Object.keys(storedQuery).length > 0) {
 					const restore = router.replace({query: {...router.currentRoute.value.query, ...storedQuery}})

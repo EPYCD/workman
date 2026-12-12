@@ -8,12 +8,40 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import Message from '@/components/misc/Message.vue'
 import type {IApiToken} from '@/modelTypes/IApiToken'
 import ApiTokenForm from '@/components/token/ApiTokenForm.vue'
+import {tokensRotate} from '@/client/generated'
+import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
+import {error} from '@/message'
 
 const service = new ApiTokenService()
 const tokens = ref<IApiToken[]>([])
 const apiDocsUrl = window.API_URL + '/docs'
 const showCreateForm = ref(false)
 const createdToken = ref('')
+
+const copy = useCopyToClipboard()
+const rotation = ref<
+	| {step: 'confirm' | 'pending', token: IApiToken}
+	| {step: 'done', secret: string}
+>()
+
+function closeRotation() {
+	if (rotation.value?.step !== 'pending') rotation.value = undefined
+}
+
+async function rotateToken() {
+	if (rotation.value?.step !== 'confirm') return
+	const {token} = rotation.value
+	if (!token.id) return
+	rotation.value = {step: 'pending', token}
+	try {
+		const {data} = await tokensRotate({path: {id: token.id}})
+		createdToken.value = ''
+		rotation.value = {step: 'done', secret: data.token ?? ''}
+	} catch (e) {
+		rotation.value = {step: 'confirm', token}
+		error(e)
+	}
+}
 
 const showDeleteModal = ref<boolean>(false)
 const tokenToDelete = ref<IApiToken>()
@@ -136,12 +164,23 @@ function onTokenCreated(token: IApiToken) {
 						</td>
 						<td>{{ formatDisplayDate(tk.created) }}</td>
 						<td class="has-text-end">
-							<XButton
-								variant="secondary"
-								@click="() => {tokenToDelete = tk; showDeleteModal = true}"
-							>
-								{{ $t('misc.delete') }}
-							</XButton>
+							<div class="is-inline-flex">
+								<XButton
+									variant="secondary"
+									:wrap="false"
+									class="mie-2"
+									@click="rotation = {step: 'confirm', token: tk}"
+								>
+									{{ $t('user.settings.apiTokens.rotate.action') }}
+								</XButton>
+								<XButton
+									variant="secondary"
+									:wrap="false"
+									@click="() => {tokenToDelete = tk; showDeleteModal = true}"
+								>
+									{{ $t('misc.delete') }}
+								</XButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -166,6 +205,60 @@ function onTokenCreated(token: IApiToken) {
 		>
 			{{ $t('user.settings.apiTokens.createAToken') }}
 		</XButton>
+
+		<Modal
+			:enabled="!!rotation"
+			@close="closeRotation"
+		>
+			<template #header>
+				<template v-if="rotation?.step === 'done'">
+					{{ $t('user.settings.apiTokens.rotate.success') }}
+				</template>
+				<template v-else-if="rotation">
+					{{ $t('user.settings.apiTokens.rotate.confirm', {title: rotation.token.title}) }}
+				</template>
+			</template>
+			<template #text>
+				<template v-if="rotation?.step === 'done'">
+					<p><code>{{ rotation.secret }}</code></p>
+					<p>{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}</p>
+				</template>
+				<p v-else>
+					{{ $t('user.settings.apiTokens.rotate.warning') }}
+				</p>
+			</template>
+			<template #actions>
+				<template v-if="rotation?.step === 'done'">
+					<XButton
+						variant="secondary"
+						class="mie-2"
+						@click="copy(rotation.secret)"
+					>
+						{{ $t('user.settings.apiTokens.rotate.copy') }}
+					</XButton>
+					<XButton @click="closeRotation">
+						{{ $t('task.attributes.done') }}
+					</XButton>
+				</template>
+				<template v-else>
+					<XButton
+						variant="tertiary"
+						class="mie-2"
+						:disabled="rotation?.step === 'pending'"
+						@click="closeRotation"
+					>
+						{{ $t('misc.cancel') }}
+					</XButton>
+					<XButton
+						:loading="rotation?.step === 'pending'"
+						:disabled="rotation?.step === 'pending'"
+						@click="rotateToken"
+					>
+						{{ $t('user.settings.apiTokens.rotate.action') }}
+					</XButton>
+				</template>
+			</template>
+		</Modal>
 
 		<Modal
 			:enabled="showDeleteModal"

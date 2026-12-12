@@ -180,11 +180,15 @@ const {store: timeFormat} = useTimeFormat()
 const authStore = useAuthStore()
 const currentUserId = computed(() => authStore.info?.id)
 
-// Entries carry only a task id; the full task (title, identifier, parent project) is resolved lazily.
+// The API embeds the task; older responses carry only its id, so that is resolved lazily.
 const tasks = ref<Record<number, ITask>>({})
 
 watch(() => props.entries, entries => {
-	entries.forEach(({taskId, inTrash}) => {
+	entries.forEach(({taskId, inTrash, task}) => {
+		if (task) {
+			tasks.value[taskId] = task
+			return
+		}
 		// Trashed tasks can't be loaded
 		if (taskId === 0 || inTrash) {
 			return

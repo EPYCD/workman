@@ -1,3 +1,4 @@
+import type {ITask} from './ITask'
 import type {IAbstract} from './IAbstract'
 import type {IUser} from './IUser'
 
@@ -10,6 +11,8 @@ export interface ITimeEntry extends IAbstract {
 	// Exactly one of taskId / projectId is set (0 means unset).
 	taskId: number
 	projectId: number
+	// The attached task with its details; absent when there is none or the caller cannot read it.
+	task?: ITask | null
 	startTime: Date
 	// null while the live timer is running.
 	endTime: Date | null

@@ -31,7 +31,10 @@
 				</template>
 				<MigrationCredentialsForm
 					v-else-if="migrator.isCredentialsMigrator"
+					:key="migrator.id"
 					:migrator-name="migrator.name"
+					:default-url="'defaultUrl' in migrator ? migrator.defaultUrl : undefined"
+					:token-only="'tokenOnly' in migrator ? migrator.tokenOnly : false"
 					:loading="migrationService.loading"
 					:error="migrationError"
 					:api-key-help="apiKeyHelp"

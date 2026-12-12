@@ -42,7 +42,7 @@
 			>
 				<BaseButton
 					v-if="!isModal"
-					class="back-button"
+					class="back-button d-print-none"
 					@click="goBack()"
 				>
 					<Icon icon="arrow-left" />
@@ -118,7 +118,7 @@
 					<!-- Attachments -->
 					<div
 						v-show="activeSections.attachments || hasAttachments"
-						class="content attachments"
+						class="content attachments d-print-none"
 					>
 						<Attachments
 							:ref="e => { setFieldRef('attachments', e); attachmentsRef = e as any }"
@@ -542,7 +542,7 @@
 								:ref="e => setFieldRef('color', e)"
 								v-model="taskColor"
 								:resettable="false"
-								@update:modelValue="saveTask()"
+								@change="saveTask()"
 							/>
 							<ColorBubble
 								v-else

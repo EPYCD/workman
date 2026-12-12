@@ -1,5 +1,5 @@
 {
-	"total": 1552,
+	"total": 1548,
 	"files": {
 		"src/components/home/ContentAuth.vue": 2,
 		"src/components/home/ProjectsNavigation.vue": 4,
@@ -20,7 +20,7 @@
 		"src/components/project/ProjectSettingsDropdown.vue": 2,
 		"src/components/project/ProjectWrapper.vue": 14,
 		"src/components/project/views/ProjectGantt.vue": 6,
-		"src/components/project/views/ProjectKanban.vue": 46,
+		"src/components/project/views/ProjectKanban.vue": 42,
 		"src/components/project/views/ProjectList.vue": 22,
 		"src/components/project/views/ProjectTable.vue": 18,
 		"src/components/project/views/ViewEditForm.test.ts": 1,
