@@ -1,5 +1,5 @@
 {
-	"total": 1546,
+	"total": 1548,
 	"files": {
 		"src/components/home/ContentAuth.vue": 2,
 		"src/components/home/ProjectsNavigation.vue": 4,
@@ -66,6 +66,7 @@
 		"src/helpers/time/parseDateProp.ts": 4,
 		"src/histoire.setup.ts": 2,
 		"src/i18n/useDayjsLanguageSync.ts": 10,
+		"src/main.ts": 2,
 		"src/message/index.ts": 4,
 		"src/models/abstractModel.ts": 2,
 		"src/models/apiTokenModel.ts": 8,
