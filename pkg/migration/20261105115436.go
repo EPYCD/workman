@@ -31,7 +31,7 @@ var sharedBackgroundCond20261105115436 = builder.And(
 		builder.In("background_file_id", builder.Select("file_id").From("task_attachments")),
 		builder.In("background_file_id", builder.Select("avatar_file_id").From("users")),
 		builder.In("background_file_id", builder.Select("export_file_id").From("users")),
-		builder.In("background_file_id", builder.Select("upload_file_id").From("migration_status")),
+		// Workman stores no import uploads: migration_status has no upload_file_id (see 20261105092228).
 		builder.Expr("EXISTS (SELECT 1 FROM projects other WHERE other.background_file_id = projects.background_file_id AND other.id < projects.id)"),
 	),
 )
