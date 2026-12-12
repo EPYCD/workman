@@ -49,13 +49,6 @@ type user20261105115436 struct {
 
 func (user20261105115436) TableName() string { return "users" }
 
-type migrationStatus20261105115436 struct {
-	ID           int64  `xorm:"bigint autoincr not null unique pk"`
-	UploadFileID *int64 `xorm:"bigint null"`
-}
-
-func (migrationStatus20261105115436) TableName() string { return "migration_status" }
-
 func TestClearSharedBackgrounds20261105115436(t *testing.T) {
 	x, err := db.CreateTestEngine()
 	require.NoError(t, err)
@@ -64,7 +57,6 @@ func TestClearSharedBackgrounds20261105115436(t *testing.T) {
 		project20261105115436{},
 		taskAttachment20261105115436{},
 		user20261105115436{},
-		migrationStatus20261105115436{},
 	}
 	t.Cleanup(func() {
 		require.NoError(t, x.DropTables(tables...))
@@ -72,12 +64,9 @@ func TestClearSharedBackgrounds20261105115436(t *testing.T) {
 	require.NoError(t, x.DropTables(tables...))
 	require.NoError(t, x.Sync2(tables...))
 
-	upload := int64(14)
 	_, err = x.Insert(
 		&taskAttachment20261105115436{ID: 1, FileID: 11},
 		&user20261105115436{ID: 1, AvatarFileID: 12, ExportFileID: 13},
-		&migrationStatus20261105115436{ID: 1, UploadFileID: &upload},
-		&migrationStatus20261105115436{ID: 2},
 		&project20261105115436{ID: 1, BackgroundFileID: 11, BackgroundBlurHash: "a"},
 		&project20261105115436{ID: 2, BackgroundFileID: 12, BackgroundBlurHash: "b"},
 		&project20261105115436{ID: 3, BackgroundFileID: 13, BackgroundBlurHash: "c"},
@@ -106,7 +95,7 @@ func TestClearSharedBackgrounds20261105115436(t *testing.T) {
 		1: 0,  // task attachment
 		2: 0,  // avatar
 		3: 0,  // data export
-		4: 0,  // pending import upload
+		4: 14, // Workman stores no import uploads, so file 14 is used nowhere else
 		5: 15, // oldest of two projects sharing a file
 		6: 0,
 		7: 16, // own file
