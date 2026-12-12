@@ -103,7 +103,9 @@
 			"remember": "ログインしたままにする",
 			"registrationDisabled": "新規登録は無効化されています。",
 			"passwordResetTokenMissing": "パスワードリセットトークンがありません。",
-			"registrationFailed": "登録中にエラーが発生しました。入力内容を確認して、もう一度お試しください。"
+			"registrationFailed": "登録中にエラーが発生しました。入力内容を確認して、もう一度お試しください。",
+			"passwordPlaceholder": "パスワード",
+			"registrationConfirmEmail": "アカウントが作成されました! ログインする前に受信トレイを確認し、確認メールのリンクをクリックしてください。"
 		},
 		"settings": {
 			"bots": {
@@ -117,7 +119,9 @@
 					"header": "このボットユーザーを削除",
 					"text1": "ボットユーザー「{username}」を削除してもよろしいですか？",
 					"text2": "この操作は取り消せません。このボットに紐付く API トークンはすべて失効します。"
-				}
+				},
+				"tokensInactive": "無効なBotのAPIトークンは使えません。Botがトークンを作成または使用できるようにします。",
+				"badgeOwner": "{user} が作成したBot"
 			},
 			"title": "設定",
 			"newPasswordTitle": "パスワードの更新",
@@ -304,6 +308,20 @@
 				},
 				"deleteSuccess": "セッションが正常に取り消されました。セッションが完全に無効になるまで最大10分かかる場合があります。",
 				"noOtherSessions": "他にアクティブなセッションはありません。"
+			},
+			"updateEmailSuccess": "メールアドレスが更新されました。",
+			"updateEmailPending": "新しいメールアドレス {email} の確認を待っています。送信されたリンクをクリックするまで、現在のメールアドレスが引き続き使われます。",
+			"updateEmailPendingSuccess": "新しいメールアドレスに確認リンクを送信しました。確認が完了するまで、現在のメールアドレスが引き続き使われます。",
+			"updateEmailResend": "確認メールを再送",
+			"updateEmailResendSuccess": "新しい確認リンクを送りました。",
+			"updateEmailCancel": "変更をキャンセル",
+			"updateEmailCancelSuccess": "メールアドレスの変更をキャンセルしました。",
+			"updateEmailConfirmed": "新しいメールアドレスの確認が完了しました。",
+			"linkedAccounts": {
+				"title": "連携済みアカウント",
+				"description": "パスワードに加えて、Idプロバイダーのアカウントを連携してログインできます。",
+				"unlink": "連携解除",
+				"unlinkHeader": "{provider} との連携を解除"
 			}
 		},
 		"deletion": {

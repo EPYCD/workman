@@ -333,6 +333,13 @@
 					"titlePlaceholder": "Adj meg egy címet, amelyet később felismersz!",
 					"expiresAt": "Lejár ekkor",
 					"permissions": "Jogosultságok"
+				},
+				"rotate": {
+					"action": "Tokencsere",
+					"confirm": "Cseréled \"{title}\" tokened?",
+					"warning": "A jelenlegi token egyből érvényét veszti. Frissíts minden használatos integrációt az új tokennel, hogy működjenek!",
+					"success": "Új token",
+					"copy": "Token másolása"
 				}
 			},
 			"sessions": {
@@ -396,7 +403,7 @@
 		},
 		"deletion": {
 			"title": "Vikunja-fiókod törlése",
-			"text1": "Fiókod törlése végleges, és nem vonható vissza. Töröljük az összes projekted, feladatod és mindent, ami hozzájuk kapcsolódik.",
+			"text1": "Fiókod törlése végleges és nem vonható vissza. Töröljük az összes projekted, feladatod és mindent, ami hozzájuk kapcsolódik.",
 			"text2": "A folytatáshoz add meg jelszavad! Kapni fogsz egy e-mailt a további utasításokkal.",
 			"text3": "A folytatáshoz klikkelj az alábbi gombra! Kapni fogsz egy e-mailt a további utasításokkal.",
 			"confirm": "Fiókom törlése",
@@ -836,7 +843,8 @@
 			"apiKey": "API kulcs",
 			"apiKeyRequired": "Kérlek, adj meg egy API kulcsot!",
 			"authPassword": "Felhasználónév és jelszó",
-			"start": "Importálás indítása"
+			"start": "Importálás indítása",
+			"descriptionTokenOnly": "Írj be {name}-példány URL-t, és API kulcsot! A Workman átemel minden projektet és táblát, amihez hozzáférésed van. Az API kulcsot csak ehhez az importhoz használja, és nem tárolja!"
 		},
 		"planka": {
 			"apiKeyHelp": "A fiókodhoz egy Planka rendszergazdának kell API kulcsot létrehoznia. A token böngészőből való kimásolása nem működik.",
@@ -864,6 +872,9 @@
 				"tab": "Tab (⭾)",
 				"pipe": "Függőleges vonás (|)"
 			}
+		},
+		"kaneo": {
+			"apiKeyHelp": "Hozz létre API kulcsot Kaneoban, a Beállítások→Fiók→Fejlesztői menüben! A Kaneo 100 kérést enged percenként, így nagy munkatér átemelése akár órákba is telhet."
 		}
 	},
 	"label": {
@@ -1707,7 +1718,7 @@
 		"6001": "A csapatnév nem lehet üres.",
 		"6002": "A csapat nem létezik.",
 		"6004": "A csapat már hozzáfér ehhez a projekthez.",
-		"6005": "Ez a felhasználó már tagja a csoportnak.",
+		"6005": "Ez a felhasználó már tagja a csapatnak.",
 		"6006": "Az utolsó csapattag nem törölhető.",
 		"6007": "A csapatnak nincs hozzáférése a projekthez a művelet végrehajtásához.",
 		"6008": "Nem található csapat a megadott OpenID Connect ID-vel és kibocsátóval.",
@@ -1756,7 +1767,13 @@
 		"15004": "Lehet, hogy keresünk egy kapcsolt fiókot, ami nem létezik!",
 		"error": "Hiba",
 		"success": "Siker",
-		"0001": "Nincs jogosultsága ehhez."
+		"0001": "Nincs jogosultsága ehhez.",
+		"14021": "Az import túllépte az erőforráskészletet.",
+		"14301": "A Kaneo elutasította az API kulcsot.",
+		"14302": "Írj be Kaneo-példány URL-t, és API kulcsot!",
+		"14303": "Az URL nem tért vissza Kaneo munkatérrel.",
+		"14304": "A Kaneo-példány helyi, vagy privát címre mutat, amit a Workman (beállítások alapján) blokkol.",
+		"14305": "A Workman nem érte el a Kaneo-példányt."
 	},
 	"about": {
 		"title": "Névjegy",

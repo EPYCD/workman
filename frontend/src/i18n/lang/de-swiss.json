@@ -324,6 +324,13 @@
 					"titlePlaceholder": "Gib einen Titel ein, den du später erkennen wirst",
 					"expiresAt": "Läuft ab am",
 					"permissions": "Berechtigungen"
+				},
+				"rotate": {
+					"action": "Token erneuern",
+					"confirm": "Token für „{title}“ erneuern?",
+					"warning": "Das aktuelle Token funktioniert ab sofort nicht mehr. Trag das neue Token in allen Integrationen ein, die es verwenden, damit sie sich wieder verbinden.",
+					"success": "Neues Token",
+					"copy": "Token kopieren"
 				}
 			},
 			"sessions": {
@@ -755,7 +762,8 @@
 			"apiKey": "API-Schlüssel",
 			"apiKeyRequired": "Bitte gib einen API-Schlüssel ein.",
 			"authPassword": "Anmeldename und Passwort",
-			"start": "Import starten"
+			"start": "Import starten",
+			"descriptionTokenOnly": "Gib die Adresse deiner {name}-Instanz ein und lege fest, wie Workman sich anmelden soll. Workman importiert alle Projekte und Boards, auf die du Zugriff hast; der API-Key wird nur für diesen Import verwendet und nicht gespeichert."
 		},
 		"planka": {
 			"apiKeyHelp": "Ein API-Schlüssel muss für deinen Account von einem Planka-Administrator erstellt werden. Das Token aus dem Browser zu kopieren funktioniert nicht.",
@@ -783,6 +791,9 @@
 				"tab": "Tab",
 				"pipe": "Pipe (|)"
 			}
+		},
+		"kaneo": {
+			"apiKeyHelp": "Öffne in Kaneo Einstellungen → Konto → Entwicklung, um einen API-Schlüssel zu erstellen. Kaneo erlaubt 100 Anfragen pro Minute, daher kann der Import eines großen Workspaces mehrere Stunden dauern."
 		}
 	},
 	"label": {
@@ -1638,7 +1649,13 @@
 		"4041": "Diese Aufgabenhierarchie ist zu groß, um weitere Unteraufgaben oder übergeordnete Aufgaben hinzuzufügen.",
 		"3018": "Dieses Projekt ist im Papierkorb. Stelle es zuerst wieder her.",
 		"3019": "Das übergeordnete Projekt ist im Papierkorb. Stelle es zuerst wieder her.",
-		"4040": "Diese Aufgabe ist im Papierkorb."
+		"4040": "Diese Aufgabe ist im Papierkorb.",
+		"14021": "Der Import hat sein Ressourcenbudget überschritten.",
+		"14301": "Kaneo hat den API-Schlüssel abgelehnt.",
+		"14302": "Gib die URL einer Kaneo-Instanz und einen API-Schlüssel ein.",
+		"14303": "Die URL hat keine Liste von Kaneo-Workspaces zurückgegeben.",
+		"14304": "Die Kaneo-Instanz wird zu einer privaten oder lokalen Adresse aufgelöst, die durch Workmans Einstellungen für ausgehende Anfragen blockiert wird.",
+		"14305": "Workman konnte die Kaneo-Instanz nicht erreichen."
 	},
 	"about": {
 		"title": "Über",
