@@ -193,19 +193,6 @@ func TestBucket_ReadAll(t *testing.T) {
 			require.ElementsMatch(t, []int64{3, 4}, taskIDs(buckets[1]))
 		}
 	})
-	t.Run("bucket list leaves count empty without expand", func(t *testing.T) {
-		db.LoadAndAssertFixtures(t)
-		s := db.NewSession()
-		defer s.Close()
-
-		b := &Bucket{ProjectViewID: 4, ProjectID: 1}
-		result, _, _, err := b.ReadAll(s, &user.User{ID: 1}, "", 0, 0)
-		require.NoError(t, err)
-
-		for _, bucket := range result.([]*Bucket) {
-			assert.Equal(t, int64(0), bucket.Count, "bucket %d", bucket.ID)
-		}
-	})
 	t.Run("bucket list fills count with expand", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()

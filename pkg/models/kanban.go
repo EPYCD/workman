@@ -240,14 +240,9 @@ func (b *Bucket) ReadAll(s *xorm.Session, auth web.Auth, _ string, _ int, _ int)
 		if createdBy, has := users[bb.CreatedByID]; has {
 			bb.CreatedBy = createdBy
 		}
-		if b.Expand == BucketExpandableCount {
-			bb.Count, err = countTasksInBucket(s, auth, bb, view)
-			if err != nil {
-				return nil, 0, 0, err
-			}
-		}
 	}
 
+	// Workman always fills the counts, so expand=count changes nothing here.
 	counts, err := bucketTaskCounts(s, view, auth, buckets)
 	if err != nil {
 		return nil, 0, 0, err
