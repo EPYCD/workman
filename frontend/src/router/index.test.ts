@@ -201,3 +201,12 @@ describe('scroll restoration', () => {
 		expect(router.options.scrollBehavior?.(route, route, null)).toEqual({left: 0, top: 0})
 	})
 })
+
+describe('task routes', () => {
+	it('routes numeric ids to the task detail and anything else to the ref resolver', () => {
+		expect(router.resolve('/tasks/12').name).toBe('task.detail')
+		expect(router.resolve('/tasks/PROJ-12').name).toBe('task.by-ref')
+		expect(router.resolve('/tasks/42-12').name).toBe('task.by-ref')
+		expect(router.resolve('/tasks/by/upcoming').name).toBe('tasks.range')
+	})
+})
