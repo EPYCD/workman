@@ -50,6 +50,7 @@ func CreateTestEngine() (engine *xorm.Engine, err error) {
 		if err != nil {
 			return nil, err
 		}
+		engine.AddHook(sessionHook{pool: &primaryPool})
 	}
 
 	engine.SetMapper(names.GonicMapper{})
@@ -57,7 +58,6 @@ func CreateTestEngine() (engine *xorm.Engine, err error) {
 	logger.ShowSQL(os.Getenv("TESTS_VERBOSE") == "1")
 	engine.SetLogger(logger)
 	engine.SetTZLocation(config.GetTimeZone())
-	engine.AddHook(writeInvalidationHook{})
 	if writeEngine == nil {
 		writeEngine, err = newWriteEngine(engine)
 		if err != nil {
