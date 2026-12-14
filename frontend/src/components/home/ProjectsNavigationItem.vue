@@ -19,6 +19,16 @@
 					:class="{ 'project-is-collapsed': !childProjectsOpen }"
 				/>
 			</BaseButton>
+			<!-- Must stay outside the link: Vivaldi cancels native drags that start inside an <a> (#4653) -->
+			<span
+				v-if="canEditOrder && project.id > 0 && project.maxPermission !== null && project.maxPermission > PERMISSIONS.READ"
+				class="icon menu-item-icon handle drag-handle"
+				@mousedown.stop
+				@click.stop.prevent
+				@touchstart.stop
+			>
+				<Icon icon="grip-lines" />
+			</span>
 			<BaseButton
 				:to="{ name: 'project.index', params: { projectId: project.id} }"
 				class="list-menu-link"
@@ -39,15 +49,6 @@
 						class="saved-filter-icon icon menu-item-icon"
 					>
 						<Icon icon="filter" />
-					</span>
-					<span
-						v-if="canEditOrder && project.id > 0 && project.maxPermission !== null && project.maxPermission > PERMISSIONS.READ"
-						class="icon menu-item-icon handle drag-handle"
-						@mousedown.stop
-						@click.stop.prevent
-						@touchstart.stop
-					>
-						<Icon icon="grip-lines" />
 					</span>
 				</div>
 				<span class="project-menu-title">{{ getProjectTitle(project) }}</span>
@@ -232,7 +233,7 @@ const canToggleFavorite = computed(() => {
 	opacity: 1;
 }
 
-.list-menu:hover .color-bubble-wrapper > .drag-handle {
+.list-menu:hover .navigation-item > .drag-handle {
 	opacity: 1;
 }
 
@@ -266,7 +267,12 @@ const canToggleFavorite = computed(() => {
 	cursor: grab;
 	transition: opacity var(--wm-duration) var(--wm-ease);
 	position: absolute;
-	inset: 0;
+	// Sits over the color bubble: 2rem collapse button or placeholder plus the link's .25rem padding
+	inset-inline-start: 2.25rem;
+	inline-size: 12px;
+	block-size: 1rem;
+	margin: 0;
+	padding: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
