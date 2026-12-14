@@ -267,16 +267,22 @@ const canToggleFavorite = computed(() => {
 	cursor: grab;
 	transition: opacity var(--wm-duration) var(--wm-ease);
 	position: absolute;
-	// Sits over the color bubble: 2rem collapse button or placeholder plus the link's .25rem padding
+	// Sits over the color bubble: 2rem collapse button or placeholder plus the link's physical left/right padding
 	inset-inline-start: 2.25rem;
 	inline-size: 12px;
 	block-size: 1rem;
+	// Above the link's positioned color bubble, or it swallows the pointer
+	z-index: 1;
 	margin: 0;
 	padding: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	color: var(--wm-text-tertiary);
+
+	[dir="rtl"] & {
+		inset-inline-start: 2.5rem;
+	}
 
 	&:active {
 		cursor: grabbing;
