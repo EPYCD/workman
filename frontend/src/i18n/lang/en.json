@@ -1783,6 +1783,7 @@
     "4041": "The receipt bot must be an existing bot user.",
     "4042": "The receipt is invalid: {reason}",
     "4051": "This task hierarchy is too large to add more subtasks or parent tasks.",
+    "4054": "Too many tasks selected. A bulk update can contain at most 250 tasks.",
     "6001": "The team name cannot be empty.",
     "6002": "The team does not exist.",
     "6004": "The team already has access to that project.",

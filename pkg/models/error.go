@@ -975,7 +975,7 @@ func (err ErrBulkTaskUpdateTooManyTasks) Error() string {
 }
 
 // ErrCodeBulkTaskUpdateTooManyTasks holds the unique world-error code of this error.
-const ErrCodeBulkTaskUpdateTooManyTasks = 4043
+const ErrCodeBulkTaskUpdateTooManyTasks = 4054
 
 // HTTPError holds the http error description.
 func (err ErrBulkTaskUpdateTooManyTasks) HTTPError() web.HTTPError {
