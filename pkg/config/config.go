@@ -142,6 +142,7 @@ const (
 	MailerQueuelength   Key = `mailer.queuelength`
 	MailerQueueTimeout  Key = `mailer.queuetimeout`
 	MailerForceSSL      Key = `mailer.forcessl`
+	MailerForceStartTLS Key = `mailer.forcestarttls`
 
 	RedisEnabled  Key = `redis.enabled`
 	RedisHost     Key = `redis.host`
@@ -468,6 +469,7 @@ func initDefaultConfig() {
 	MailerQueuelength.setDefault(100)
 	MailerQueueTimeout.setDefault(30)
 	MailerForceSSL.setDefault(false)
+	MailerForceStartTLS.setDefault(false)
 	MailerAuthType.setDefault("plain")
 	// Redis
 	RedisEnabled.setDefault(false)
