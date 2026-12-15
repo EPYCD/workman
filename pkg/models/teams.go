@@ -17,6 +17,7 @@
 package models
 
 import (
+	"fmt"
 	"sort"
 	"time"
 
@@ -367,10 +368,8 @@ func (t *Team) Delete(s *xorm.Session, a web.Auth) (err error) {
 		return
 	}
 
-	// Delete team <-> projects relations
-	_, err = s.Where("team_id = ?", t.ID).Delete(&TeamProject{})
-	if err != nil {
-		return
+	if err := DeleteTeamShares(s, []int64{t.ID}); err != nil {
+		return err
 	}
 
 	err = cleanupAfterProjectAccessLossForUsers(s, memberIDs, projectIDs)
@@ -382,6 +381,14 @@ func (t *Team) Delete(s *xorm.Session, a web.Auth) (err error) {
 		Team: t,
 		Doer: doerFromAuth(s, a),
 	})
+	return nil
+}
+
+// DeleteTeamShares removes the project shares of the given teams.
+func DeleteTeamShares(s *xorm.Session, teamIDs []int64) error {
+	if _, err := s.In("team_id", teamIDs).Delete(&TeamProject{}); err != nil {
+		return fmt.Errorf("delete team project shares: %w", err)
+	}
 	return nil
 }
 
