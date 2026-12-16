@@ -951,7 +951,7 @@
     "custom": "Custom",
     "id": "ID",
     "created": "Created at",
-    "createdBy": "Created by {0}",
+    "owner": "Owner",
     "actions": "Actions",
     "cannotBeUndone": "This cannot be undone!",
     "avatarOfUser": "{user}'s profile image",
