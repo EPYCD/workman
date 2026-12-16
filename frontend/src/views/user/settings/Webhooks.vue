@@ -41,6 +41,11 @@ async function handleDelete(webhookId: number) {
 	await loadWebhooks()
 }
 
+async function handleEnable(webhookId: number) {
+	await service.enable(webhookId)
+	await loadWebhooks()
+}
+
 onMounted(() => {
 	loadWebhooks()
 })
@@ -61,6 +66,7 @@ onMounted(() => {
 			:loading="loading"
 			@create="handleCreate"
 			@delete="handleDelete"
+			@enable="handleEnable"
 		/>
 	</Card>
 </template>
