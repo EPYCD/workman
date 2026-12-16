@@ -5313,7 +5313,7 @@ export type LinkShareReadBodyWritable = {
      */
     name?: string;
     /**
-     * The password protecting this link share. Write-only: it can be set on create but is never returned.
+     * Optional password for this link share (8 to 72 bytes). Set on creation and never returned.
      */
     password?: string;
     /**
@@ -5328,7 +5328,7 @@ export type LinkShareTokenWritable = {
      */
     name?: string;
     /**
-     * The password protecting this link share. Write-only: it can be set on create but is never returned.
+     * Optional password for this link share (8 to 72 bytes). Set on creation and never returned.
      */
     password?: string;
     /**
@@ -5344,7 +5344,7 @@ export type LinkSharingWritable = {
      */
     name?: string;
     /**
-     * The password protecting this link share. Write-only: it can be set on create but is never returned.
+     * Optional password for this link share (8 to 72 bytes). Set on creation and never returned.
      */
     password?: string;
     /**
