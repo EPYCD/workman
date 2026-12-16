@@ -9965,7 +9965,12 @@ export type ProjectTeamsDeleteData = {
         project: number;
         team: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
+         */
+        delete_webhooks?: boolean;
+    };
     url: '/projects/{project}/teams/{team}';
 };
 
@@ -10120,7 +10125,12 @@ export type ProjectUsersDeleteData = {
         project: number;
         user: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
+         */
+        delete_webhooks?: boolean;
+    };
     url: '/projects/{project}/users/{user}';
 };
 
@@ -12801,7 +12811,12 @@ export type TeamsDeleteData = {
     path: {
         id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
+         */
+        delete_webhooks?: boolean;
+    };
     url: '/teams/{id}';
 };
 
@@ -12973,7 +12988,12 @@ export type TeamsMembersRemoveData = {
          */
         user: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
+         */
+        delete_webhooks?: boolean;
+    };
     url: '/teams/{team}/members/{user}';
 };
 
