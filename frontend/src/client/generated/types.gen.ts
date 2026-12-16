@@ -9970,6 +9970,10 @@ export type ProjectTeamsDeleteData = {
          * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
          */
         delete_webhooks?: boolean;
+        /**
+         * Delete the link shares created by users who lose access. By default they keep working.
+         */
+        revoke_link_shares?: boolean;
     };
     url: '/projects/{project}/teams/{team}';
 };
@@ -10130,6 +10134,10 @@ export type ProjectUsersDeleteData = {
          * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
          */
         delete_webhooks?: boolean;
+        /**
+         * Delete the link shares created by users who lose access. By default they keep working.
+         */
+        revoke_link_shares?: boolean;
     };
     url: '/projects/{project}/users/{user}';
 };
@@ -12816,6 +12824,10 @@ export type TeamsDeleteData = {
          * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
          */
         delete_webhooks?: boolean;
+        /**
+         * Delete the link shares created by users who lose access. By default they keep working.
+         */
+        revoke_link_shares?: boolean;
     };
     url: '/teams/{id}';
 };
@@ -12993,6 +13005,10 @@ export type TeamsMembersRemoveData = {
          * Delete the webhooks owned by users who lose access. Set to false to keep them: they transfer to you with the same destination if you can write to the project; otherwise they are disabled. Your own webhooks are deleted if you lose access.
          */
         delete_webhooks?: boolean;
+        /**
+         * Delete the link shares created by users who lose access. By default they keep working.
+         */
+        revoke_link_shares?: boolean;
     };
     url: '/teams/{team}/members/{user}';
 };
