@@ -29,7 +29,8 @@ import (
 // AccessLossCleanup's zero value deletes webhooks and keeps link shares.
 type AccessLossCleanup struct {
 	// Kept webhooks move to an acting user with write access; otherwise they are disabled.
-	KeepWebhooks bool
+	KeepWebhooks     bool
+	RevokeLinkShares bool
 }
 
 func cleanupAfterProjectAccessLoss(s *xorm.Session, doer web.Auth, userID int64, projectIDs []int64, cleanup AccessLossCleanup) error {
@@ -85,6 +86,11 @@ SELECT id FROM descendant_ids`, rootsArgs...).Find(&descendantIDs)
 }
 
 func cleanupProjectAccessLoss(s *xorm.Session, doer web.Auth, userIDs []int64, existing map[int64]*Project, deletedIDs []int64, cleanup AccessLossCleanup) error {
+	// Revoked link shares are other users' data a link share can't access.
+	if _, isLinkShare := doer.(*LinkSharing); isLinkShare {
+		cleanup = AccessLossCleanup{}
+	}
+
 	doerID := int64(0)
 	if u, isUser := doer.(*user.User); isUser {
 		doerID = u.ID
@@ -140,7 +146,7 @@ func deleteLostUserData(s *xorm.Session, userID int64, lost, deletedIDs []int64,
 		return err
 	}
 	// Nothing left to keep in deleted projects.
-	if err := deleteUserWebhooksAndLinkShares(s, userID, deletedIDs, AccessLossCleanup{}); err != nil {
+	if err := deleteUserWebhooksAndLinkShares(s, userID, deletedIDs, AccessLossCleanup{RevokeLinkShares: true}); err != nil {
 		return err
 	}
 	return deleteUserWebhooksAndLinkShares(s, userID, lost, cleanup)
@@ -241,6 +247,15 @@ func deleteUserWebhooksAndLinkShares(s *xorm.Session, userID int64, projectIDs [
 		_, err := s.In("project_id", projectIDs).
 			And("owner_id = ?", userID).
 			Delete(&Webhook{})
+		if err != nil {
+			return err
+		}
+	}
+
+	if cleanup.RevokeLinkShares {
+		_, err := s.In("project_id", projectIDs).
+			And("shared_by_id = ?", userID).
+			Delete(&LinkSharing{})
 		if err != nil {
 			return err
 		}
