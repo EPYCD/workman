@@ -893,6 +893,12 @@ onMounted(async () => {
 
 const taskService = shallowReactive(new TaskService())
 
+// Edits mutate task.value before saving, so the server's dates are kept separately.
+let savedDates: Pick<ITask, 'startDate' | 'dueDate'> = {startDate: null, dueDate: null}
+function rememberSavedDates() {
+	savedDates = {startDate: task.value.startDate, dueDate: task.value.dueDate}
+}
+
 async function loadTask(id: ITask['id']) {
 	loadError.value = null
 	taskNotFound.value = false
@@ -904,6 +910,7 @@ async function loadTask(id: ITask['id']) {
 		}
 		const loaded = await taskService.get({id}, {expand})
 		Object.assign(task.value, loaded)
+		rememberSavedDates()
 		taskColor.value = task.value.hexColor
 		resetSections()
 
@@ -1136,18 +1143,19 @@ async function saveTask(
 
 	currentTask.hexColor = taskColor.value
 
-	// If no end date is being set, but a start date and due date,
-	// use the due date as the end date
+	// Only when start and due date first come together: filling on every save would undo a cleared end date.
 	if (
 		currentTask.endDate === null &&
 		currentTask.startDate !== null &&
-		currentTask.dueDate !== null
+		currentTask.dueDate !== null &&
+		!(savedDates.startDate !== null && savedDates.dueDate !== null)
 	) {
 		currentTask.endDate = currentTask.dueDate
 	}
 
 	const updatedTask = await taskStore.update(currentTask) // TODO: markraw ?
 	Object.assign(task.value, updatedTask)
+	rememberSavedDates()
 	revealSectionsWithData()
 
 	let actions: MessageAction[] = []
