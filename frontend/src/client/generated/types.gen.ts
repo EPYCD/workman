@@ -10881,6 +10881,34 @@ export type WebhooksUpdateResponses = {
 
 export type WebhooksUpdateResponse = WebhooksUpdateResponses[keyof WebhooksUpdateResponses];
 
+export type WebhooksEnableData = {
+    body?: never;
+    path: {
+        project: number;
+        webhook: number;
+    };
+    query?: never;
+    url: '/projects/{project}/webhooks/{webhook}/enable';
+};
+
+export type WebhooksEnableErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type WebhooksEnableError = WebhooksEnableErrors[keyof WebhooksEnableErrors];
+
+export type WebhooksEnableResponses = {
+    /**
+     * OK
+     */
+    200: Webhook;
+};
+
+export type WebhooksEnableResponse = WebhooksEnableResponses[keyof WebhooksEnableResponses];
+
 export type AuthRegisterData = {
     body: UserRegisterWritable;
     path?: never;
@@ -14642,6 +14670,33 @@ export type UserWebhooksUpdateResponses = {
 };
 
 export type UserWebhooksUpdateResponse = UserWebhooksUpdateResponses[keyof UserWebhooksUpdateResponses];
+
+export type UserWebhooksEnableData = {
+    body?: never;
+    path: {
+        webhook: number;
+    };
+    query?: never;
+    url: '/user/settings/webhooks/{webhook}/enable';
+};
+
+export type UserWebhooksEnableErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type UserWebhooksEnableError = UserWebhooksEnableErrors[keyof UserWebhooksEnableErrors];
+
+export type UserWebhooksEnableResponses = {
+    /**
+     * OK
+     */
+    200: Webhook;
+};
+
+export type UserWebhooksEnableResponse = UserWebhooksEnableResponses[keyof UserWebhooksEnableResponses];
 
 export type UserTimezonesData = {
     body?: never;
