@@ -517,6 +517,9 @@ func (Test) E2E(ctx context.Context, args string) error {
 		"VIKUNJA_MAILER_ENABLED=false",
 		"VIKUNJA_REDIS_ENABLED=false",
 		"VIKUNJA_RATELIMIT_NOAUTHLIMIT=1000",
+		// Token refresh rejects origins matched only by the wildcard-port default.
+		"VIKUNJA_CORS_ENABLE=true",
+		fmt.Sprintf("VIKUNJA_CORS_ORIGINS=http://127.0.0.1:%d", frontendPort),
 	)
 	apiCmd.Stdout = os.Stdout
 	apiCmd.Stderr = os.Stderr
