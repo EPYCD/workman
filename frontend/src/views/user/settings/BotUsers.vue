@@ -17,6 +17,7 @@ import {formatDisplayDate} from '@/helpers/time/formatDate'
 
 const STATUS_ACTIVE = 0
 const STATUS_DISABLED = 2
+const STATUS_LOCKED = 3
 
 const {t} = useI18n({useScope: 'global'})
 useTitle(() => t('user.settings.bots.title'))
@@ -213,10 +214,11 @@ onMounted(loadBots)
 						{{ $t('menu.edit') }}
 					</XButton>
 				</template>
-				<span class="status">{{ bot.status === STATUS_ACTIVE ? $t('admin.users.statusActive') : $t('admin.users.statusDisabled') }}</span>
+				<span class="status">{{ $t(bot.status === STATUS_LOCKED ? 'admin.users.statusLocked' : bot.status === STATUS_ACTIVE ? 'admin.users.statusActive' : 'admin.users.statusDisabled') }}</span>
 			</div>
 			<div class="bot-actions">
 				<XButton
+					v-if="bot.status !== STATUS_LOCKED"
 					variant="secondary"
 					@click="toggleBotStatus(bot)"
 				>
