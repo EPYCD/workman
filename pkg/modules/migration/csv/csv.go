@@ -19,7 +19,6 @@ package csv
 import (
 	"bytes"
 	"cmp"
-	"encoding/csv"
 	"errors"
 	"io"
 	"slices"
@@ -306,19 +305,11 @@ func suggestMapping(columns []string) []ColumnMapping {
 
 // One lookahead record detects migration.maxcsvrows overflow without retaining it (GHSA-pqf9-h8g4-8gmh).
 func parseCSV(data []byte, delimiter string) (headers []string, dataRows [][]string, err error) {
-	// Go's csv.Reader only supports double-quote as the quote character.
-	// LazyQuotes mode handles most edge cases including unescaped quotes
-	// in fields. We intentionally do not replace non-standard quote chars
-	// (e.g. single quotes) as that would corrupt apostrophes in text content.
-	reader := csv.NewReader(bytes.NewReader(data))
-
-	if len(delimiter) > 0 {
-		reader.Comma = rune(delimiter[0])
+	sep := byte(',')
+	if delimiter != "" {
+		sep = delimiter[0]
 	}
-	reader.FieldsPerRecord = -1 // Allow variable field counts
-	reader.LazyQuotes = true
-	reader.TrimLeadingSpace = true
-
+	reader := migration.NewCSVReader(bytes.NewReader(data), sep)
 	headers, err = reader.Read()
 	if err != nil {
 		if errors.Is(err, io.EOF) {
@@ -327,10 +318,7 @@ func parseCSV(data []byte, delimiter string) (headers []string, dataRows [][]str
 		return nil, nil, err
 	}
 
-	maxRows := config.MigrationMaxCSVRows.GetInt64()
-	if maxRows <= 0 {
-		maxRows = 100000
-	}
+	maxRows := migration.MaxCSVRows()
 	for int64(len(dataRows)) < maxRows {
 		record, readErr := reader.Read()
 		if readErr != nil {
@@ -377,7 +365,8 @@ func DetectCSVStructure(file io.ReaderAt, size int64) (*DetectionResult, error) 
 			return nil, err
 		}
 		var limitErr *migration.ErrImportRowLimitExceeded
-		if errors.As(err, &limitErr) {
+		var budget *migration.ErrImportBudgetExceeded
+		if errors.As(err, &limitErr) || errors.As(err, &budget) {
 			return nil, err
 		}
 		return nil, &migration.ErrNotACSVFile{}
@@ -438,7 +427,8 @@ func PreviewImport(file io.ReaderAt, size int64, config *ImportConfig) (*Preview
 			return nil, err
 		}
 		var limitErr *migration.ErrImportRowLimitExceeded
-		if errors.As(err, &limitErr) {
+		var budget *migration.ErrImportBudgetExceeded
+		if errors.As(err, &limitErr) || errors.As(err, &budget) {
 			return nil, err
 		}
 		return nil, &migration.ErrNotACSVFile{}
@@ -707,7 +697,8 @@ func (rc *rowConverter) projects(file io.ReaderAt, size int64) ([]*models.Projec
 			return nil, err
 		}
 		var limitErr *migration.ErrImportRowLimitExceeded
-		if errors.As(err, &limitErr) {
+		var budget *migration.ErrImportBudgetExceeded
+		if errors.As(err, &limitErr) || errors.As(err, &budget) {
 			return nil, err
 		}
 		return nil, &migration.ErrNotACSVFile{}
