@@ -476,6 +476,16 @@
 				"search": "Шукати {type} для спільного доступу до цього проєкту",
 				"permissionFor": "Дозвіл для {sharable}"
 			},
+			"accessCleanup": {
+				"others": {
+					"assignments": "свої призначення завдань",
+					"subscriptions": "свої підписки на завдання та проєкти"
+				},
+				"self": {
+					"assignments": "ваші призначення завдань",
+					"subscriptions": "ваші підписки на завдання та проєкти"
+				}
+			},
 			"permission": {
 				"title": "Дозвіл",
 				"read": "Лише читання",
@@ -843,7 +853,6 @@
 		"custom": "Вручну",
 		"id": "ID",
 		"created": "Створено",
-		"createdBy": "Автор: {0}",
 		"actions": "Дії",
 		"cannotBeUndone": "Подальша дія остаточна!",
 		"avatarOfUser": "Зображення профілю {user}",

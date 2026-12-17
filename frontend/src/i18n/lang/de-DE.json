@@ -488,6 +488,16 @@
 				"search": "Suche nach einem {type} um dieses Projekt zu teilen",
 				"permissionFor": "Berechtigung für {sharable}"
 			},
+			"accessCleanup": {
+				"others": {
+					"assignments": "ihre Aufgabenzuweisungen",
+					"subscriptions": "ihre Abonnements für Aufgaben und Projekte"
+				},
+				"self": {
+					"assignments": "deine zugewiesenen Aufgaben",
+					"subscriptions": "deine Abonnements für Aufgaben und Projekte"
+				}
+			},
 			"permission": {
 				"title": "Berechtigung",
 				"read": "Nur Leserechte",
@@ -868,7 +878,6 @@
 		"custom": "Benutzerdefiniert",
 		"id": "ID",
 		"created": "Erstellt am",
-		"createdBy": "Erstellt von {0}",
 		"actions": "Aktionen",
 		"cannotBeUndone": "Dies kann nicht rückgängig gemacht werden!",
 		"avatarOfUser": "{user}'s Profilbild",

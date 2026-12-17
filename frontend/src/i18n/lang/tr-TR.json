@@ -328,7 +328,19 @@
 				"removeText": "Bu {sharable} öğesini {type} üzerinden kaldırmak istediğinizden emin misiniz? Bu geri alınamaz!",
 				"removeSuccess": "{sharable} öğesi {type} üzerinden başarıyla kaldırıldı.",
 				"addedSuccess": "{type} başarıyla eklendi.",
-				"updatedSuccess": "{type} başarıyla güncellendi."
+				"updatedSuccess": "{type} başarıyla güncellendi.",
+				"search": "Bu projeyi paylaşmak için bir {type} ara",
+				"permissionFor": "{sharable} için yetki"
+			},
+			"accessCleanup": {
+				"others": {
+					"assignments": "görev atamaları",
+					"subscriptions": "görev ve proje abonelikleri"
+				},
+				"self": {
+					"assignments": "sana atanan görevler",
+					"subscriptions": "görev ve proje aboneliklerin"
+				}
 			},
 			"permission": {
 				"title": "İzin",
@@ -603,12 +615,27 @@
 		"forExample": "Örneğin:",
 		"welcomeBack": "Tekrar Hoş Geldiniz!",
 		"custom": "Özel",
-		"id": "ID",
-		"created": "Oluşturulma tarihi",
-		"createdBy": "{0} tarafından oluşturuldu",
-		"actions": "Eylemler",
-		"cannotBeUndone": "Bu geri alınamaz!",
-		"avatarOfUser": "{user}’ın profil resmi"
+		"id": "Kimlik (ID)",
+		"created": "Oluşturulma",
+		"actions": "İşlemler",
+		"cannotBeUndone": "Bu işlem geri alınamaz!",
+		"avatarOfUser": "{user} kullanıcısının profil resmi",
+		"closeBanner": "Duyuruyu kapat",
+		"closeDialog": "Pencereyi kapat",
+		"imagePreview": "Görsel önizleme",
+		"zoomIn": "Yakınlaştır",
+		"zoomOut": "Uzaklaştır",
+		"resetZoom": "Yakınlaştırmayı sıfırla",
+		"imageLoadFailed": "Görsel yüklenemedi",
+		"videoPreview": "Video önizleme",
+		"pdfPreview": "PDF önizleme",
+		"videoLoadFailed": "Bu video tarayıcında oynatılamıyor.",
+		"closeQuickActions": "Hızlı işlemleri kapat",
+		"skipToContent": "Doğrudan içeriğe geç",
+		"sortBy": "Sıralama ölçütü",
+		"dateRange": "Tarih aralığı",
+		"notSet": "Belirtilmemiş",
+		"user": "Kullanıcı"
 	},
 	"input": {
 		"resetColor": "Rengi Sıfırla",
@@ -994,22 +1021,22 @@
 			"madeAdmin": "Takım üyesi başarıyla yönetici yapıldı.",
 			"mustSelectUser": "Lütfen bir kullanıcı seçin.",
 			"delete": {
-				"header": "Takımı sil",
-				"text1": "Bu takımı ve tüm üyelerini silmek istediğinizden emin misiniz?",
-				"text2": "Tüm takım üyeleri bu takımla paylaşılan projelere erişimi kaybedecek. BU GERİ ALINAMAZ!",
-				"success": "Takım başarıyla silindi."
+				"header": "Ekibi sil",
+				"text1": "Bu ekibi ve tüm üyelerini silmek istediğinden emin misin?",
+				"text2": "Tüm ekip üyeleri bu ekiple paylaşılan projelere erişimini kaybedecektir. BU İŞLEM GERİ ALINAMAZ!",
+				"success": "Ekip başarıyla silindi."
 			},
 			"deleteUser": {
-				"header": "Kullanıcıyı takımdan çıkar",
-				"text1": "Bu kullanıcıyı takımdan çıkarmak istediğinizden emin misiniz?",
-				"text2": "Bu takımın erişimi olan tüm projelere erişimini kaybedecek. BU GERİ ALINAMAZ!",
-				"success": "Kullanıcı takımdan başarıyla çıkarıldı."
+				"header": "Kullanıcıyı ekipten çıkar",
+				"text1": "Bu kullanıcıyı ekipten çıkarmak istediğinden emin misin?",
+				"text2": "Bu kullanıcının ekibe ait tüm projelere erişimi kesilecektir. BU İŞLEM GERİ ALINAMAZ!",
+				"success": "Kullanıcı ekipten başarıyla çıkarıldı."
 			},
 			"leave": {
-				"title": "Takımdan ayrıl",
-				"text1": "Bu takımdan ayrılmak istediğinizden emin misiniz?",
-				"text2": "Bu takımın erişimi olan tüm projelere erişiminizi kaybedeceksiniz. Fikrinizi değiştirirseniz bir takım yöneticisinin sizi tekrar eklemesi gerekecek.",
-				"success": "Takımdan başarıyla ayrıldınız."
+				"title": "Ekipten ayrıl",
+				"text1": "Bu ekipten ayrılmak istediğinden emin misin?",
+				"text2": "Bu ekibin erişebildiği tüm projelere erişimini kaybedeceksin. Fikrini değiştirirsen bir ekip yöneticisinin seni yeniden eklemesi gerekir.",
+				"success": "Ekipten başarıyla ayrıldın."
 			}
 		},
 		"attributes": {
