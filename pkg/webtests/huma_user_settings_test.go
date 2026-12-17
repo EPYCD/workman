@@ -19,6 +19,7 @@ package webtests
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"code.vikunja.io/api/pkg/config"
@@ -351,4 +352,27 @@ func linkShareToken(t *testing.T, id int64, hash string, projectID int64, permis
 	})
 	require.NoError(t, err)
 	return token
+}
+
+func TestDisplayNameLimit(t *testing.T) {
+	e, err := setupTestEnv()
+	require.NoError(t, err)
+	token := humaTokenFor(t, &testuser1)
+	for version, method := range map[string]string{"v1": http.MethodPost, "v2": http.MethodPut} {
+		rec := humaRequest(t, e, method, "/api/"+version+"/user/settings/general", `{"name":"`+strings.Repeat("a", 251)+`","timezone":"UTC","overdue_tasks_reminders_time":"10:00"}`, token, "")
+		want := http.StatusUnprocessableEntity
+		if version == "v1" {
+			want = http.StatusPreconditionFailed
+		}
+		require.Equal(t, want, rec.Code, rec.Body.String())
+		require.Contains(t, rec.Body.String(), "name")
+		rec = humaRequest(t, e, method, "/api/"+version+"/user/bots/25", `{"name":"`+strings.Repeat("a", 251)+`","status":0}`, humaTokenFor(t, &botOwnerA), "")
+		require.Equal(t, want, rec.Code, rec.Body.String())
+		require.Contains(t, rec.Body.String(), "name")
+
+		rec = humaRequest(t, e, method, "/api/"+version+"/user/settings/general", `{"name":"`+strings.Repeat("Ä", 250)+`","timezone":"UTC","overdue_tasks_reminders_time":"10:00"}`, token, "")
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		rec = humaRequest(t, e, method, "/api/"+version+"/user/bots/25", `{"name":"`+strings.Repeat("Ä", 250)+`","status":0}`, humaTokenFor(t, &botOwnerA), "")
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	}
 }
