@@ -517,7 +517,7 @@ func TestBulkTask_MoveIntoBucket(t *testing.T) {
 			TaskID:        taskID,
 			ProjectViewID: viewID,
 			BucketID:      bucketID,
-		}).upsert(s))
+		}).upsert(s, 1))
 		require.NoError(t, upsertTaskPosition(s, &TaskPosition{
 			TaskID:        taskID,
 			ProjectViewID: viewID,
