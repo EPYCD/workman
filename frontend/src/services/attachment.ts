@@ -6,6 +6,15 @@ import type { IAttachment } from '@/modelTypes/IAttachment'
 import {downloadBlob} from '@/helpers/downloadBlob'
 import {toISOStringOrNull} from '@/helpers/time/toISOStringOrNull'
 
+// A blob: url inherits our origin, so only types the browser shows inertly keep their type; anything else downloads.
+const SCRIPTABLE_MIME_TYPE = 'image/svg+xml'
+const RASTER_IMAGE = /^image\/(?:png|apng|jpeg|gif|webp|avif|bmp|tiff|x-icon|vnd\.microsoft\.icon|heic|heif)$/
+const MEDIA = /^(?:audio|video)\/[a-z0-9.+-]+$/
+
+function attachmentMime(blob: Blob) {
+	return blob.type.split(';')[0].trim().toLowerCase()
+}
+
 export enum PREVIEW_SIZE {
 	SM = 'sm',
 	MD = 'md',
@@ -45,13 +54,32 @@ export default class AttachmentService extends AbstractService<IAttachment> {
 		return data
 	}
 
-	getBlobUrl(model: IAttachment, size?: PREVIEW_SIZE) {
+	async fetchBlob(model: IAttachment, size?: PREVIEW_SIZE): Promise<Blob> {
 		let mainUrl = '/tasks/' + model.taskId + '/attachments/' + model.id
 		if (size !== undefined) {
 			mainUrl += `?preview_size=${size}`
 		}
 
-		return AbstractService.prototype.getBlobUrl.call(this, mainUrl)
+		const response = await this.http({
+			url: mainUrl,
+			method: 'GET',
+			responseType: 'blob',
+		})
+		return response.data
+	}
+
+	async getBlobUrl(model: IAttachment, size?: PREVIEW_SIZE): Promise<string> {
+		return attachmentUrl(await this.fetchBlob(model, size))
+	}
+
+	// For editor images: null unless the attachment really is an image, so a crafted node cannot load another type.
+	async getImageBlobUrl(model: IAttachment): Promise<string | null> {
+		const blob = await this.fetchBlob(model)
+		const type = attachmentMime(blob)
+		if (!RASTER_IMAGE.test(type) && type !== SCRIPTABLE_MIME_TYPE) {
+			return null
+		}
+		return attachmentUrl(blob)
 	}
 
 	async download(model: IAttachment) {
@@ -76,4 +104,20 @@ export default class AttachmentService extends AbstractService<IAttachment> {
 			data,
 		)
 	}
+}
+
+function attachmentUrl(blob: Blob): Promise<string> | string {
+	const mimeType = attachmentMime(blob)
+	// A data: url for an svg cannot script; FileReader is absent in some webviews, fall back to a blob url there.
+	if (mimeType !== SCRIPTABLE_MIME_TYPE || typeof FileReader === 'undefined') {
+		const safe = RASTER_IMAGE.test(mimeType) || MEDIA.test(mimeType) || mimeType === 'application/pdf'
+		return window.URL.createObjectURL(safe ? blob : new Blob([blob], {type: 'application/octet-stream'}))
+	}
+
+	return new Promise<string>(resolve => {
+		const reader = new FileReader()
+		reader.onload = () => resolve(reader.result as string)
+		reader.onerror = () => resolve(window.URL.createObjectURL(new Blob([blob], {type: 'application/octet-stream'})))
+		reader.readAsDataURL(blob)
+	})
 }

@@ -197,7 +197,8 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 
 						if (!fetchPromise) {
 							const attachment = new AttachmentModel({taskId: taskId, id: attachmentId})
-							fetchPromise = attachmentService.getBlobUrl(attachment) as Promise<string>
+							// Not an image: '' marks it so it is neither shown nor fetched again.
+							fetchPromise = attachmentService.getImageBlobUrl(attachment).then(url => url ?? '')
 							inFlightBlobFetches.set(cacheKey, fetchPromise)
 						}
 
@@ -213,7 +214,8 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 						}
 					}
 
-					img.src = loadedAttachments.value[cacheKey] as string
+					const url = loadedAttachments.value[cacheKey]
+					if (url) img.src = url
 				})
 
 				return ['img', mergeAttributes(this.options.HTMLAttributes, {
