@@ -17,7 +17,6 @@ export default async function setupSentry(app: App, router: Router) {
 		transport: Sentry.makeBrowserOfflineTransport(Sentry.makeFetchTransport),
 		integrations: [
 			Sentry.browserTracingIntegration({ router }),
-			Sentry.replayIntegration(),
 		],
 
 		// vue
@@ -35,11 +34,7 @@ export default async function setupSentry(app: App, router: Router) {
 			// /^https:\/\/yourserver\.io\/api/,
 		],
 
-		// Capture Replay for 10% of all sessions,
-		// plus for 100% of sessions with an error
-		replaysSessionSampleRate: 0.1,
-		replaysOnErrorSampleRate: 1.0,
-
+		// No session replays: they can record task content and credentials.
 
 		beforeSend(event, hint) {
 
