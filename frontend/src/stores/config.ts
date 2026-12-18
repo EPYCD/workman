@@ -166,6 +166,10 @@ export const useConfigStore = defineStore('config', () => {
 			camelConfig.legal.privacyPolicyUrl = navigableUrl(camelConfig.legal.privacyPolicyUrl)
 			camelConfig.legal.links = legalLinks(camelConfig.legal)
 		}
+		// The server sends `providers: null` when no OpenID provider is set up. Every reader expects a list.
+		if (camelConfig.auth?.openidConnect && !Array.isArray(camelConfig.auth.openidConnect.providers)) {
+			camelConfig.auth.openidConnect.providers = []
+		}
 		camelConfig.auth?.openidConnect?.providers?.forEach(provider => {
 			provider.authUrl = navigableUrl(provider.authUrl)
 			provider.logoutUrl = navigableUrl(provider.logoutUrl)
