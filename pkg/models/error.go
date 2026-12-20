@@ -1022,7 +1022,7 @@ func (err ErrBulkTaskSelectionConflict) Error() string {
 }
 
 // ErrCodeBulkTaskSelectionConflict holds the unique world-error code of this error
-const ErrCodeBulkTaskSelectionConflict = 4045
+const ErrCodeBulkTaskSelectionConflict = 4055
 
 // HTTPError holds the http error description
 func (err ErrBulkTaskSelectionConflict) HTTPError() web.HTTPError {
