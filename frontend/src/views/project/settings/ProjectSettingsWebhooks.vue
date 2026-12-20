@@ -70,6 +70,7 @@ async function handleDelete(webhookId: number) {
 }
 
 async function handleEnable(webhookId: number) {
+	if (!project.value) return
 	await webhookService.enable(project.value.id, webhookId)
 	await loadWebhooks()
 }
