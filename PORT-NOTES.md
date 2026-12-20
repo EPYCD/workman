@@ -10,16 +10,16 @@ their message and keep the "(cherry picked from commit ...)" line.
 
 | Result | Commits |
 |---|---|
-| taken (clean cherry-pick) | 117 |
+| taken (clean cherry-pick) | 118 |
 | adapted (cherry-picked, then changed to fit Workman) | 31 |
 | taken (grouped into a dependency commit) | 26 |
 | partly taken (dependency commit, some packages only) | 2 |
 | regenerated (yaegi bot commits, replaced by our own regeneration) | 10 |
-| skipped | 75 |
+| skipped | 74 |
 | **total** | **261** |
 
-So 176 of 261 upstream commits are in, wholly or partly (148 as their own commits), and 75
-are skipped. Of the skipped ones, 32 are upstream CI, infra, release, swagger, lock churn
+So 177 of 261 upstream commits are in, wholly or partly (149 as their own commits), and 74
+are skipped. Of the skipped ones, 31 are upstream CI, infra, release, swagger, lock churn
 or dependency majors Workman does not want; 43 are features or fixes that do not fit
 Workman. The biggest groups: upstream's task references (13), which collide with Workman's
 own task references; the project move access cleanup (6) and its UI (6), which need
@@ -89,6 +89,40 @@ index. No user name was over 250 characters. No migration errors.
   mock upstream-only modules (vue-query modules, `userSearch`, the draggable factory).
 - **Not taken:** `@sentry/vue` 11, Node 26, pnpm 12.29, Playwright 1.66, newer dev tooling.
 
+## Follow-up: Playwright regressions on PR #50
+
+GitHub's Playwright run failed three tests on this branch (all shards of #49 passed). Each
+came from this port:
+
+1. **project-sidebar-drag-handle.spec.ts "sits outside the link, over the project color".**
+   Caused by `587dd810c` and `3a5f90c72`: the handle offset assumed upstream's sidebar. In
+   Workman the bubble is centred in a 1.5rem wrapper right after the 2rem collapse button,
+   so the handle sat exactly 2px off (measured: 2, the test allows less than 2), in LTR and
+   RTL. Fixed in the code (48f6ebfb8): the offset follows Workman's geometry, one logical
+   value for both directions, centred on the row. Ships in the image.
+2. **recurrence.spec.ts "undo restores the previous schedule".** The spec from `f7a41e5cb`
+   waits for a PATCH, which is how upstream's vue-query client saves. Workman's task detail
+   saves every change, the undo included, through the v1 task update (POST), so the wait
+   timed out while the undo worked. The test was wrong for Workman: it now accepts either
+   method and keeps every check on the restored schedule (58319340c). Test only.
+3. **session-refresh.spec.ts "transparently retries ... rotates the JWT".** Caused by taking
+   `103fdb69b` (refuse the cookie refresh from origins allowed only by a wildcard-port CORS
+   pattern) without `4ba8f983e`, the upstream CI change that gives the e2e API an explicit
+   origin. With no `VIKUNJA_CORS_ORIGINS` the e2e API ran on the `http://127.0.0.1:*`
+   default, so the refresh was refused and the test was signed out. Fixed by taking
+   `4ba8f983e` (527954dc2). CI config only.
+
+**Live board and number 3: no rollback needed.** Production sets
+`VIKUNJA_CORS_ORIGINS=https://workman.kaoxhq.tech` and the same public URL, with no `:*`
+pattern, so the guard cannot fire there. Checked on throwaway instances of the live image:
+with production's settings, logging in and refreshing with Origin
+`https://workman.kaoxhq.tech` returns 200 and a new token. With CI's old settings the same
+refresh returns 401 "No refresh token provided", and with the CI fix it returns 200.
+
+Follow-up commits: `527954dc2` (upstream `4ba8f983e`), `48f6ebfb8`, `58319340c`. The rebuilt
+image `ghcr.io/epycd/workman:port-20261220-fix1` (`sha256:e477757a0455`) is live; only the
+sidebar CSS changed in what ships.
+
 ## Checks
 
 Everything below was run on this branch on 2026-12-20. Go 1.27.0, Node 24.20.0 (Workman's
@@ -138,6 +172,26 @@ Images and migration test:
 - The new Marshal image started, served `/healthz` with 200, and logged the same expected
   startup errors as the current `marshal:latest` on the same throwaway setup.
 - All throwaway containers, the network and the volume were removed afterwards.
+
+Playwright, after the follow-up fixes (2026-12-20, Playwright 1.65.2, Chromium 1255):
+
+- The three specs from PR #50 via `mage test:e2e`: 10 passed, 0 failed. Before the CSS fix
+  the drag handle spec failed here exactly as on GitHub (off by 2px).
+- Whole suite, replaying the CI job (`.github/workflows/test.yml`: production build with
+  `window.TESTING`, `../vikunja` and `vite preview` on 3456/4173, CI env, retries 2), run in
+  a private network namespace so it could not touch the live board: **460 passed, 13
+  failed** of 473.
+  - 6 failed because they need the Dex OpenID service that CI runs beside the job
+    (`openid-login.spec.ts` 1, `linked-accounts.spec.ts` 5); there is no Dex here.
+  - 7 failed in `time-tracking.spec.ts`, but the cause is the clock, not the code. These
+    tests passed on the same code at 22:07 and failed at 23:20 and again at 23:40 under both
+    harnesses. The time-entry factory writes local wall-clock time and the list's default
+    filter is a day window, so the tests fail in the last hours before midnight. The port
+    does not touch this test or its factory.
+- Whole suite through `mage test:e2e` first: 432 passed, 41 failed. Most of the extra
+  failures come from mage's harness: it passes `API_URL` with a trailing slash, so helpers
+  such as `updateUserSettings` request `/api/v1//user` (404). `main` has the same magefile,
+  so this predates the port. Every spec that failed only under mage passed in the CI replay.
 
 ## Every upstream commit
 
@@ -192,8 +246,8 @@ Images and migration test:
 | `d1b565672` | 2026-12-14 | fix(caldav): render RELATED-TO lines in a stable order | taken | Clean cherry-pick. |
 | `b5e49eac0` | 2026-12-14 | fix(task): return the stored reminders after an update | taken | Clean cherry-pick. |
 | `37e451d7e` | 2026-12-14 | fix(labels): return the stored labels after an update | taken | Clean cherry-pick. |
-| `587dd810c` | 2026-12-14 | fix(frontend): move sidebar drag handle out of the project link | adapted | Drag handle moved; Workman frontend uses camelCase maxPermission. |
-| `3a5f90c72` | 2026-12-14 | fix(frontend): keep sidebar drag handle clickable and aligned in RTL | taken | Clean cherry-pick. |
+| `587dd810c` | 2026-12-14 | fix(frontend): move sidebar drag handle out of the project link | adapted | Drag handle moved; Workman frontend uses camelCase maxPermission. Handle offset fixed for Workman's sidebar in 48f6ebfb8. |
+| `3a5f90c72` | 2026-12-14 | fix(frontend): keep sidebar drag handle clickable and aligned in RTL | taken | Clean cherry-pick. Its RTL offset is replaced by Workman's single logical offset in 48f6ebfb8. |
 | `bd5744c73` | 2026-12-14 | fix(health): ping the database without reserving a second connection | taken | Clean cherry-pick. |
 | `64c8eb500` | 2026-12-14 | feat(db): report sustained pool exhaustion and transaction callers | adapted | Pool watchdog hooked into Workman's db.go, keeping the ParadeDB and unaccent checks. |
 | `e45d47611` | 2026-12-14 | fix(doctor): share the single-connection database ping with health checks | taken | Clean cherry-pick. |
@@ -254,7 +308,7 @@ Images and migration test:
 | `a8dfa301a` | 2026-12-15 | fix(frontend): show OpenID callback error text only when state matches | taken | Clean cherry-pick. |
 | `7f2320e09` | 2026-12-16 | feat(sharing): require min length for link share passwords (#4772) | taken | Clean cherry-pick. |
 | `103fdb69b` | 2026-12-15 | fix(auth): refuse cookie token refresh from wildcard-port CORS origins | taken | Clean cherry-pick. |
-| `4ba8f983e` | 2026-12-15 | ci: allow the e2e frontend origin explicitly in CORS | skipped | Upstream CI or infra. |
+| `4ba8f983e` | 2026-12-15 | ci: allow the e2e frontend origin explicitly in CORS | taken | Skipped at first as upstream CI, taken in the follow-up (527954dc2): Workman runs this workflow and 103fdb69b needs it. |
 | `df001ad2a` | 2026-12-15 | docs: note exact CORS origin for split-port dev setups | skipped | Docs page Workman does not carry. |
 | `ea9671fc1` | 2026-12-16 | refactor(auth): move the refresh origin guard into a route middleware | adapted | Refresh origin guard moved to middleware; Workman has no corsOriginAllowed helper. |
 | `79c3b5b07` | 2026-12-15 | fix(richtext): only write valid usernames as raw mention markdown | taken | Clean cherry-pick. |
@@ -331,7 +385,7 @@ Images and migration test:
 | `72ab42cf3` | 2026-12-17 | fix(user): return the authenticated user's own email on GET /user | adapted | Its test uses a linkShareToken helper from the skipped task reference tests; helper added in 063c01476. |
 | `e9e61f872` | 2026-12-17 | refactor(user): load the current user with email in a single lookup | taken | Clean cherry-pick. |
 | `37c0b2905` | 2026-12-17 | [skip ci] Updated yaegi symbols | regenerated | Bot commit; symbols regenerated for Workman in the yaegi commit instead. |
-| `f7a41e5cb` | 2026-11-13 | fix(tasks): restore recurring schedule when undoing completion | adapted | Undo restore rewritten for Workman's task model (dates, reminders, description). |
+| `f7a41e5cb` | 2026-11-13 | fix(tasks): restore recurring schedule when undoing completion | adapted | Undo restore rewritten for Workman's task model (dates, reminders, description). Its e2e spec adjusted to Workman's update request in 58319340c. |
 | `9b56f7c96` | 2026-12-17 | refactor(tasks): share completion and undo between task details and lists | skipped | Frontend refactor onto upstream task composables Workman does not use. |
 | `ec083eac0` | 2026-12-17 | fix(tasks): use the same completion and undo on Kanban and related tasks | skipped | Frontend refactor onto upstream task composables Workman does not use. |
 | `70589a4cb` | 2026-12-17 | refactor(tasks): separate completion and undo from view feedback | skipped | Frontend refactor onto upstream task composables Workman does not use. |
