@@ -1195,7 +1195,7 @@ async function deleteTask() {
 }
 
 async function toggleTaskDone() {
-	if (!canWrite.value || updateTask.isPending.value) {
+	if (!canWrite.value) {
 		return
 	}
 
@@ -1208,37 +1208,33 @@ async function toggleTaskDone() {
 		playPopSound()
 	}
 
-	const recurring = newTask.done && ((newTask.repeat_after ?? 0) > 0
-		|| newTask.repeat_mode === TASK_REPEAT_MODES.REPEAT_MODE_MONTH)
+	const recurring = newTask.done && (((task.value.repeatAfter as IRepeatAfter | undefined)?.amount ?? 0) > 0
+		|| task.value.repeatMode === TASK_REPEAT_MODES.REPEAT_MODE_MONTH)
 	if (!recurring) {
 		await saveTask(newTask, toggleTaskDone)
 		return
 	}
 
-	const {id, start_date, end_date, due_date, reminders, description} = klona(task.value)
+	// Completing a repeating task moves its dates forward, so undo has to put them back, not only clear done.
+	const {startDate, endDate, dueDate, reminders, description} = klona(task.value)
 	let undoing = false
 	await saveTask(newTask, async () => {
-		if (undoing || updateTask.isPending.value) {
+		if (undoing) {
 			return
 		}
 
 		undoing = true
 		try {
-			const restored = await updateTask.mutateAsync({
-				id: id!,
+			await saveTask({
+				...task.value,
 				done: false,
-				start_date,
-				end_date,
-				due_date,
+				startDate,
+				endDate,
+				dueDate,
 				reminders,
 				description,
 			})
-			if (task.value.id === id) {
-				seedTask(mergeTask(task.value, restored))
-				revealSectionsWithData()
-			}
 		} catch {
-			// The task mutation reports the save error.
 			undoing = false
 		}
 	})
