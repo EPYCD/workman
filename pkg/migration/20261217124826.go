@@ -18,21 +18,95 @@ package migration
 
 import (
 	"src.techknowlogick.com/xormigrate"
+	"xorm.io/builder"
 	"xorm.io/xorm"
 )
 
+type webhooks20261217124826 struct {
+	ID        int64 `xorm:"bigint autoincr not null unique pk"`
+	ProjectID int64 `xorm:"bigint"`
+	OwnerID   int64 `xorm:"bigint"`
+}
+
+func (webhooks20261217124826) TableName() string { return "webhooks" }
+
+type projects20261217124826 struct {
+	ID              int64 `xorm:"bigint autoincr not null unique pk"`
+	ParentProjectID int64 `xorm:"bigint"`
+	OwnerID         int64 `xorm:"bigint"`
+}
+
+func (projects20261217124826) TableName() string { return "projects" }
+
+// Upstream joins project_ancestors, which Workman does not have: the chain is walked through parent_project_id instead.
 func disableInaccessibleWebhooks(tx *xorm.Engine) error {
-	_, err := tx.Exec(`UPDATE webhooks SET is_enabled = false
-WHERE is_enabled = true AND project_id > 0
-AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = webhooks.owner_id AND u.is_admin = true)
-AND NOT EXISTS (SELECT 1 FROM project_ancestors a JOIN projects p ON p.id = a.ancestor_id
- WHERE a.project_id = webhooks.project_id AND p.owner_id = webhooks.owner_id)
-AND NOT EXISTS (SELECT 1 FROM project_ancestors a JOIN users_projects up ON up.project_id = a.ancestor_id
- WHERE a.project_id = webhooks.project_id AND up.user_id = webhooks.owner_id)
-AND NOT EXISTS (SELECT 1 FROM project_ancestors a JOIN team_projects tp ON tp.project_id = a.ancestor_id
- JOIN team_members tm ON tm.team_id = tp.team_id
- WHERE a.project_id = webhooks.project_id AND tm.user_id = webhooks.owner_id)`)
-	return err
+	hooks := []*webhooks20261217124826{}
+	if err := tx.Where("is_enabled = ? AND project_id > 0", true).Cols("id", "project_id", "owner_id").Find(&hooks); err != nil {
+		return err
+	}
+	if len(hooks) == 0 {
+		return nil
+	}
+
+	projects := []*projects20261217124826{}
+	if err := tx.Cols("id", "parent_project_id", "owner_id").Find(&projects); err != nil {
+		return err
+	}
+	byID := make(map[int64]*projects20261217124826, len(projects))
+	for _, p := range projects {
+		byID[p.ID] = p
+	}
+
+	for _, hook := range hooks {
+		chain := []int64{}
+		owned := false
+		seen := map[int64]bool{}
+		for id := hook.ProjectID; id != 0 && !seen[id]; {
+			seen[id] = true
+			chain = append(chain, id)
+			p, ok := byID[id]
+			if !ok {
+				break
+			}
+			if p.OwnerID == hook.OwnerID {
+				owned = true
+			}
+			id = p.ParentProjectID
+		}
+		if owned {
+			continue
+		}
+
+		admin, err := tx.Table("users").Where(builder.Eq{"id": hook.OwnerID, "is_admin": true}).Exist()
+		if err != nil {
+			return err
+		}
+		if admin {
+			continue
+		}
+		shared, err := tx.Table("users_projects").Where(builder.Eq{"user_id": hook.OwnerID}.And(builder.In("project_id", chain))).Exist()
+		if err != nil {
+			return err
+		}
+		if shared {
+			continue
+		}
+		viaTeam, err := tx.Table("team_projects").
+			Join("INNER", "team_members", "team_members.team_id = team_projects.team_id").
+			Where(builder.Eq{"team_members.user_id": hook.OwnerID}.And(builder.In("team_projects.project_id", chain))).
+			Exist()
+		if err != nil {
+			return err
+		}
+		if viaTeam {
+			continue
+		}
+
+		if _, err := tx.Table("webhooks").Where(builder.Eq{"id": hook.ID}).Update(map[string]interface{}{"is_enabled": false}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func init() {

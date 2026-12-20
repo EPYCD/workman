@@ -17,22 +17,26 @@ package migration
 
 import (
 	"src.techknowlogick.com/xormigrate"
+	"xorm.io/builder"
 	"xorm.io/xorm"
 )
 
+type teamShare20261215120000 struct {
+	TeamID int64 `xorm:"bigint not null"`
+}
+
+func (teamShare20261215120000) TableName() string { return "team_projects" }
+
 func deleteOrphanedTeamShares20261215120000(tx *xorm.Engine) error {
-	for _, table := range []string{"team_projects", "user_invite_link_teams"} {
-		if _, err := tx.Exec("DELETE FROM " + table + " WHERE team_id NOT IN (SELECT id FROM teams)"); err != nil {
-			return err
-		}
-	}
-	return nil
+	// Workman has no user_invite_link_teams table, so only team shares are cleaned up.
+	_, err := tx.Where(builder.NotIn("team_id", builder.Select("id").From("teams"))).Delete(&teamShare20261215120000{})
+	return err
 }
 
 func init() {
 	migrations = append(migrations, &xormigrate.Migration{
 		ID:          "20261215120000",
-		Description: "Delete team project shares and invite links of teams that no longer exist",
+		Description: "Delete team project shares of teams that no longer exist",
 		Migrate:     deleteOrphanedTeamShares20261215120000,
 		Rollback: func(tx *xorm.Engine) error {
 			return nil

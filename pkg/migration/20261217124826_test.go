@@ -29,7 +29,6 @@ func TestDisableInaccessibleWebhooks(t *testing.T) {
 	tables := []any{
 		"webhooks",
 		"projects",
-		"project_ancestors",
 		"users_projects",
 		"users",
 		"team_projects",
@@ -38,26 +37,24 @@ func TestDisableInaccessibleWebhooks(t *testing.T) {
 	require.NoError(t, x.DropTables(tables...))
 	t.Cleanup(func() { require.NoError(t, x.DropTables(tables...)) })
 	for _, query := range []string{
-		"CREATE TABLE webhooks (owner_id INT, project_id INT, is_enabled BOOLEAN)",
-		"CREATE TABLE projects (id INT, owner_id INT)",
-		"CREATE TABLE project_ancestors (project_id INT, ancestor_id INT)",
+		"CREATE TABLE webhooks (id INT, owner_id INT, project_id INT, is_enabled BOOLEAN)",
+		"CREATE TABLE projects (id INT, parent_project_id INT, owner_id INT)",
 		"CREATE TABLE users_projects (project_id INT, user_id INT)",
 		"CREATE TABLE users (id INT, is_admin BOOLEAN)",
 		"CREATE TABLE team_projects (project_id INT, team_id INT)",
 		"CREATE TABLE team_members (team_id INT, user_id INT)",
-		"INSERT INTO projects VALUES (1,1),(2,2)",
-		"INSERT INTO project_ancestors VALUES (2,1),(2,2)",
+		"INSERT INTO projects VALUES (1,0,1),(2,1,2)",
 		"INSERT INTO users_projects VALUES (1,3),(2,4)",
 		"INSERT INTO users VALUES (5,true),(7,false)",
 		"INSERT INTO team_projects VALUES (1,10),(2,11)",
 		"INSERT INTO team_members VALUES (10,6),(11,10)",
-		"INSERT INTO webhooks VALUES (1,2,true),(2,2,true),(3,2,true),(4,2,true),(5,2,true),(6,2,true),(7,2,true),(8,NULL,true),(9,0,true),(10,2,true)",
+		"INSERT INTO webhooks VALUES (1,1,2,true),(2,2,2,true),(3,3,2,true),(4,4,2,true),(5,5,2,true),(6,6,2,true),(7,7,2,true),(8,8,NULL,true),(9,9,0,true),(10,10,2,true)",
 	} {
 		_, err = x.Exec(query)
 		require.NoError(t, err)
 	}
 	require.NoError(t, disableInaccessibleWebhooks(x))
 	var disabled []int64
-	require.NoError(t, x.Table("webhooks").Cols("owner_id").Where("is_enabled = false").Find(&disabled))
+	require.NoError(t, x.Table("webhooks").Cols("owner_id").Where("is_enabled = ?", false).Find(&disabled))
 	require.Equal(t, []int64{7}, disabled)
 }
