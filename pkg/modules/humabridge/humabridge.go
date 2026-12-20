@@ -41,6 +41,12 @@ type echoContextKey struct{}
 // handler's context.Context.
 var EchoContextKey = echoContextKey{}
 
+// EchoContextFrom returns nil when ctx did not come through the humabridge group middleware.
+func EchoContextFrom(ctx context.Context) *echo.Context {
+	ec, _ := ctx.Value(EchoContextKey).(*echo.Context)
+	return ec
+}
+
 type internalDispatchKey struct{}
 
 // InternalDispatchRoute returns the echo route template of the client request
