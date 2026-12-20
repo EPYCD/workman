@@ -224,14 +224,15 @@ func applyDoneBucketTransition(s *xorm.Session, a web.Auth, b, oldTaskBucket *Ta
 			oldTask := *task
 			oldTask.Done = false
 			updateDone(&oldTask, task)
-			if view.DefaultBucketID != 0 {
-				b.BucketID = view.DefaultBucketID
+			if view.DefaultBucketID != 0 || oldTaskBucket.BucketID == 0 {
+				b.BucketID, err = getDefaultBucketID(s, view)
+				if err != nil {
+					return false, true, err
+				}
 			} else {
 				b.BucketID = oldTaskBucket.BucketID
 			}
-			if b.BucketID == oldTaskBucket.BucketID {
-				updateBucket = false
-			}
+			updateBucket = b.BucketID != oldTaskBucket.BucketID
 		}
 	}
 	if oldTaskBucket.BucketID == view.DoneBucketID && task.Done && b.BucketID != view.DoneBucketID {

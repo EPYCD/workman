@@ -153,10 +153,7 @@ func projectsCreate(ctx context.Context, in *struct {
 	if err != nil {
 		return nil, err
 	}
-	if err := convertToHTML(ctx, &in.Body.Description); err != nil {
-		return nil, translateDomainError(err)
-	}
-	if err := handler.DoCreate(ctx, &in.Body, a); err != nil {
+	if err := handler.DoCreate(ctx, withMarkdown(ctx, &in.Body, nil, &in.Body.Description), a); err != nil {
 		return nil, translateDomainError(err)
 	}
 	convertToMarkdown(ctx, &in.Body.Description)
@@ -175,10 +172,7 @@ func projectsUpdate(ctx context.Context, in *struct {
 	}
 	project := &in.Body.Project
 	project.ID = in.ID // URL wins over body
-	if err := convertToHTML(ctx, &project.Description); err != nil {
-		return nil, translateDomainError(err)
-	}
-	if err := handler.DoUpdate(ctx, project, a); err != nil {
+	if err := handler.DoUpdate(ctx, withMarkdown(ctx, project, projectMentionScope(a, in.ID), &project.Description), a); err != nil {
 		return nil, translateDomainError(err)
 	}
 	convertToMarkdown(ctx, &project.Description)

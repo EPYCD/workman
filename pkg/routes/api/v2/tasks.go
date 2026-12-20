@@ -131,7 +131,7 @@ func tasksRead(ctx context.Context, in *struct {
 	}
 	body := &taskReadOneBody{Task: *task, MaxPermission: models.Permission(maxPermission)}
 	convertTasksToMarkdown(ctx, &body.Task)
-	return conditionalReadResponse(&in.Params, body, task.Updated, maxPermission)
+	return conditionalReadResponse(&in.Params, body, task.Updated)
 }
 
 func tasksReadByIndex(ctx context.Context, in *struct {
@@ -163,7 +163,7 @@ func tasksReadByIndex(ctx context.Context, in *struct {
 	}
 	body := &taskReadOneBody{Task: *task, MaxPermission: models.Permission(maxPermission)}
 	convertTasksToMarkdown(ctx, &body.Task)
-	return conditionalReadResponse(&in.Params, body, task.Updated, maxPermission)
+	return conditionalReadResponse(&in.Params, body, task.Updated)
 }
 
 func tasksCreate(ctx context.Context, in *struct {
@@ -177,10 +177,7 @@ func tasksCreate(ctx context.Context, in *struct {
 	}
 	task := &in.Body
 	task.ProjectID = in.Project // URL wins over body
-	if err := convertToHTML(ctx, &task.Description); err != nil {
-		return nil, translateDomainError(err)
-	}
-	if err := handler.DoCreate(ctx, task, a); err != nil {
+	if err := handler.DoCreate(ctx, withMarkdown(ctx, task, projectMentionScope(a, in.Project), &task.Description), a); err != nil {
 		return nil, translateDomainError(err)
 	}
 	if err := addPositionsToTasks(task); err != nil {
@@ -208,10 +205,7 @@ func tasksUpdate(ctx context.Context, in *struct {
 	}
 	task := &in.Body.Task
 	task.ID = in.ID // URL wins over body
-	if err := convertToHTML(ctx, &task.Description); err != nil {
-		return nil, translateDomainError(err)
-	}
-	if err := handler.DoUpdate(ctx, task, a); err != nil {
+	if err := handler.DoUpdate(ctx, withMarkdown(ctx, task, taskMentionScope(a, in.ID), &task.Description), a); err != nil {
 		return nil, translateDomainError(err)
 	}
 	convertTasksToMarkdown(ctx, task)

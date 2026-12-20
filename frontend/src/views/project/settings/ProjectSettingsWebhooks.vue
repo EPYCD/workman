@@ -68,6 +68,12 @@ async function handleDelete(webhookId: number) {
 	success({message: t('project.webhooks.deleteSuccess')})
 	await loadWebhooks()
 }
+
+async function handleEnable(webhookId: number) {
+	if (!project.value) return
+	await webhookService.enable(project.value.id, webhookId)
+	await loadWebhooks()
+}
 </script>
 
 <template>
@@ -82,6 +88,7 @@ async function handleDelete(webhookId: number) {
 			:loading="loading"
 			@create="handleCreate"
 			@delete="handleDelete"
+			@enable="handleEnable"
 		/>
 	</CreateEdit>
 </template>

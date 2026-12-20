@@ -1220,7 +1220,7 @@ func effectiveParentID(project, storedProject *Project) int64 {
 	return storedProject.parentID()
 }
 
-// checkProjectParentBeforeUpdate gates reparenting and un-archiving. Both are
+// checkProjectParentBeforeUpdate gates reparenting and archive changes. Both are
 // enforced here and not in CanUpdate: that short-circuits for instance admins
 // and is bypassed entirely by direct UpdateProject callers.
 //
@@ -1231,6 +1231,10 @@ func effectiveParentID(project, storedProject *Project) int64 {
 // severs an owner's inherited-permission chain. Both are reparent
 // operations that must require Admin on the moved project.
 func checkProjectParentBeforeUpdate(s *xorm.Session, project, storedProject *Project, auth web.Auth) (err error) {
+	if _, isShare := auth.(*LinkSharing); isShare && project.IsArchived != storedProject.IsArchived {
+		return ErrGenericForbidden{}
+	}
+
 	isReparent := project.ParentProjectID != nil && *project.ParentProjectID != storedProject.parentID()
 	isUnarchive := storedProject.IsArchived && !project.IsArchived
 	if !isReparent && !isUnarchive {
@@ -1341,10 +1345,12 @@ func checkScopeRootsChange(s *xorm.Session, project *Project, auth web.Auth) err
 func projectUpdateColumns(project, stored *Project, updateBackground, receiptBotChanged, scopeRootsChanged bool) []string {
 	cols := []string{
 		"title",
-		"is_archived",
 		"identifier",
 		"hex_color",
 		"position",
+	}
+	if project.IsArchived != stored.IsArchived {
+		cols = append(cols, "is_archived")
 	}
 	// Only touch parent_project_id when it was actually sent, otherwise a
 	// partial update (nil) would silently detach the project to the top level.

@@ -1,5 +1,6 @@
 import AbstractModel from '@/models/abstractModel'
 import type {IWebhook} from '@/modelTypes/IWebhook'
+import type {IUser} from '@/modelTypes/IUser'
 import UserModel from '@/models/user'
 
 export default class WebhookModel extends AbstractModel<IWebhook> implements IWebhook {
@@ -12,6 +13,8 @@ export default class WebhookModel extends AbstractModel<IWebhook> implements IWe
 	targetUrl = ''
 	events = []
 	createdBy = null
+	owner: IUser | null = null
+	isEnabled = true
 
 	created: Date
 	updated: Date
@@ -21,6 +24,7 @@ export default class WebhookModel extends AbstractModel<IWebhook> implements IWe
 		this.assignData(data)
 
 		this.createdBy = new UserModel(this.createdBy)
+		this.owner = this.owner ? new UserModel(this.owner) : null
 
 		this.created = new Date(this.created)
 		this.updated = new Date(this.updated)

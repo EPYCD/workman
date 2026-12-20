@@ -11,6 +11,8 @@ export interface IWebhook extends IAbstract {
 	targetUrl: string
 	events: string[]
 	createdBy: IUser
+	owner: IUser | null
+	isEnabled: boolean
 
 	created: Date
 	updated: Date

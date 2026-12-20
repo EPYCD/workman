@@ -21,6 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	create: [webhook: IWebhook]
 	delete: [webhookId: number]
+	enable: [webhookId: number]
 }>()
 
 defineOptions({name: 'WebhookManager'})
@@ -246,7 +247,7 @@ function doDelete() {
 					<th>{{ $t('project.webhooks.targetUrl') }}</th>
 					<th>{{ $t('project.webhooks.events') }}</th>
 					<th>{{ $t('misc.created') }}</th>
-					<th>{{ $t('misc.createdBy') }}</th>
+					<th>{{ $t('misc.owner') }}</th>
 					<th />
 				</tr>
 			</thead>
@@ -257,13 +258,26 @@ function doDelete() {
 				>
 					<td class="webhook-target-url">
 						{{ w.targetUrl }}
+						<template v-if="w.isEnabled === false">
+							<p class="help">
+								{{ $t('project.webhooks.disabledWarning') }}
+							</p>
+							<XButton
+								class="enable-webhook"
+								icon="play"
+								:loading="loading"
+								@click="emit('enable', w.id)"
+							>
+								{{ $t('project.webhooks.enable') }}
+							</XButton>
+						</template>
 					</td>
 					<td>{{ w.events.join(', ') }}</td>
 					<td>{{ formatDateShort(w.created) }}</td>
 					<td>
 						<User
 							:avatar-size="25"
-							:user="w.createdBy"
+							:user="w.owner ?? w.createdBy"
 						/>
 					</td>
 
@@ -305,5 +319,9 @@ function doDelete() {
 // width forces the whole table wider than its container.
 .webhook-target-url {
 	overflow-wrap: anywhere;
+}
+
+.enable-webhook {
+	margin-block-start: .5rem;
 }
 </style>
