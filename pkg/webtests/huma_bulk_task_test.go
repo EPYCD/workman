@@ -378,7 +378,7 @@ func TestBulkTaskV2(t *testing.T) {
 				`{"selector":{"project_id":1,"project_view_id":1,"s":"cap filler"},"fields":["priority"],"values":{"priority":4}}`,
 				humaTokenFor(t, &testuser1), "")
 			require.Equal(t, http.StatusBadRequest, rec.Code, "body: %s", rec.Body.String())
-			assert.Contains(t, rec.Body.String(), `"code":4043`)
+			assert.Contains(t, rec.Body.String(), `"code":4054`)
 			assert.Contains(t, rec.Body.String(), `A bulk task update can contain at most 1000 tasks, got 1001.`)
 			db.AssertCount(t, "tasks", builder.Eq{"title": "cap filler", "priority": 4}, 0)
 		})
