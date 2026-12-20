@@ -444,19 +444,23 @@ func getUser(s *xorm.Session, user *User, withEmail bool) (userOut *User, err er
 		userOut.Email = ""
 	}
 
-	if userOut.OverdueTasksRemindersTime == "" {
-		userOut.OverdueTasksRemindersTime = "09:00"
+	return userOut, finishLoadedUser(userOut)
+}
+
+func finishLoadedUser(u *User) error {
+	if u.OverdueTasksRemindersTime == "" {
+		u.OverdueTasksRemindersTime = "09:00"
 	}
 
-	if userOut.Status == StatusDisabled {
-		return userOut, &ErrAccountDisabled{UserID: userOut.ID}
+	if u.Status == StatusDisabled {
+		return &ErrAccountDisabled{UserID: u.ID}
 	}
 
-	if userOut.Status == StatusAccountLocked {
-		return userOut, &ErrAccountLocked{UserID: userOut.ID}
+	if u.Status == StatusAccountLocked {
+		return &ErrAccountLocked{UserID: u.ID}
 	}
 
-	return userOut, nil
+	return nil
 }
 
 func getUserByUsernameOrEmail(s *xorm.Session, usernameOrEmail string) (u *User, err error) {
