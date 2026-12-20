@@ -59,8 +59,9 @@ test.describe('Task recurrence', () => {
 		// the JS Date → ISO string → backend time.Time → JSON response path.
 		expect(newDue - originalDue.getTime()).toBeCloseTo(86_400_000, -4)
 
+		// Workman's task detail saves through the v1 task update (POST); upstream's client sends a PATCH.
 		const undone = page.waitForResponse(r =>
-			new URL(r.url()).pathname.endsWith(`/tasks/${task.id}`) && r.request().method() === 'PATCH',
+			new URL(r.url()).pathname.endsWith(`/tasks/${task.id}`) && ['POST', 'PATCH'].includes(r.request().method()),
 		)
 		await page.locator('.global-notification').getByRole('button', {name: 'Undo', exact: true}).click()
 		expect((await undone).ok()).toBe(true)
