@@ -23,6 +23,7 @@ import (
 
 	"code.vikunja.io/api/pkg/config"
 	"code.vikunja.io/api/pkg/models"
+	"code.vikunja.io/api/pkg/modules/auth"
 	"code.vikunja.io/api/pkg/modules/keyvalue"
 
 	"github.com/stretchr/testify/assert"
@@ -336,4 +337,18 @@ func TestHumaUserTimezones(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &zones))
 	assert.NotEmpty(t, zones)
 	assert.Contains(t, zones, "Europe/Berlin")
+}
+
+func linkShareToken(t *testing.T, id int64, hash string, projectID int64, permission models.Permission) string {
+	t.Helper()
+	token, err := auth.NewLinkShareJWTAuthtoken(&models.LinkSharing{
+		ID:          id,
+		Hash:        hash,
+		ProjectID:   projectID,
+		Permission:  permission,
+		SharingType: models.SharingTypeWithoutPassword,
+		SharedByID:  1,
+	})
+	require.NoError(t, err)
+	return token
 }
