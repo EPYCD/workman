@@ -30,7 +30,7 @@ function createEditor(content: string) {
 		uploadCallback: undefined,
 		uploadAndInsertFiles: () => {},
 		loadedAttachments: ref({}),
-		attachmentService: {getBlobUrl: vi.fn(async () => 'blob:real-attachment')} as never,
+		attachmentService: {getImageBlobUrl: vi.fn(async () => 'blob:real-attachment')} as never,
 	}
 
 	editor = new Editor({
